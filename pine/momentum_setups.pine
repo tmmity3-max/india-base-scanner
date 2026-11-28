@@ -1,0 +1,301 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+//@version=6
+// =============================================================================
+// Momentum Setups · Q / EP / VCP / 52W · Swing / Positional (Non-Repainting)
+//
+// Four buy setups in one indicator, tested together on Nifty Midcap 150 +
+// Smallcap 250 stocks, daily bars, 2011-2026 (research/entry_study.py and
+// combo_portfolio.py in the repo). Each is decided on a daily CLOSE; the entry
+// is the NEXT bar's open. All need price >= 50 and 50-day turnover >= 1 crore.
+//
+//   Q    Qullamaggie-style breakout: up >= 30% in the ~2 months before (close 10
+//        bars ago vs the lowest low of the 50 bars before that), then a tight
+//        15-day flag (range <= 15%, lows held above 0.97 x EMA20, EMA10 > EMA20),
+//        and a close above the flag's high on >= 1.5x average volume.
+//        NIFTY 500 above its 200-day SMA.
+//   EP   Episodic Pivot (after Pradeep Bonde): gap up >= 4% at the open on >= 3x
+//        average volume, closing green and in the upper half of the day, above
+//        the 200-day SMA. (Check the news: earnings or a real catalyst is best.)
+//   VCP  Volatility contraction: trend template, three windows (bars 31-50,
+//        11-25, 1-10 back) each shallower than the one before, the last <= 10%,
+//        the deepest <= 35%, volume drying up (10-day avg < 50-day avg), within
+//        25% of the 52-week high, close above the last 10 days' high.
+//        NIFTY 500 above its 200-day SMA.
+//   52W  First close above the 52-week high with the trend template
+//        (close > SMA50 > SMA150 > SMA200, SMA200 rising) and NIFTY 500 above
+//        its 200-day SMA.
+//   On the same bar the label shows the first of Q, EP, VCP, 52W that fired.
+//
+//   STOP  3 x ATR(14) below the entry = 1R.
+//   EXIT STYLES:
+//     Balanced (default): book 1/3 at +1.5R, then the stop moves to break-even;
+//                         the rest exits on a close below highest-high-since-entry - 5 ATR.
+//     High win:           book 1/2 at +1R, stop to break-even at +1R, rest trails 5 ATR.
+//     Max profit:         no booking; 5 ATR trailing exit only.
+//     Custom:             your own booking %, target R and break-even R.
+//   One trade at a time; signals while in a trade are ignored.
+//
+// Research portfolio (all four setups, Balanced exit, max 10 positions, 1% risk
+// per trade, 2011-2026): ~49% winning trades, about 19.5% a year, worst fall
+// about -17%, one losing year of 16. Today's index members only (survivorship
+// bias), so expect less in real trading. Not investment advice.
+//
+// Non-repainting: signals, entries, bookings and exits are only decided on
+// CLOSED bars; nothing appears intrabar and nothing moves afterwards. The
+// NIFTY 500 filter uses the index's bar of the same date (no lookahead).
+// Built for DAILY charts of NSE stocks; other timeframes were not tested.
+// =============================================================================
+indicator("Momentum Setups · Q / EP / VCP / 52W (Non-Repainting)", shorttitle="MomSetups", overlay=true, max_labels_count=500, max_lines_count=500)
+
+// ─── INPUTS (defaults = the tested rules) ────────────────────────────────────
+gE = "Setups"
+useQ = input.bool(true, "Q: Qullamaggie-style breakout", group=gE)
+useEP = input.bool(true, "EP: Episodic Pivot gap", group=gE)
+useVCP = input.bool(true, "VCP: volatility contraction breakout", group=gE)
+use52 = input.bool(true, "52W: first close above the 52-week high", group=gE)
+mktSym = input.symbol("NSE:CNX500", "Market index (for Q, VCP, 52W)", group=gE)
+useLiq = input.bool(true, "Liquidity: price >= 50, 50-day turnover >= 1 Cr", group=gE)
+minPrice = input.float(50, "Min price", minval=0, group=gE)
+minTurnCr = input.float(1.0, "Min 50-day avg turnover (Cr)", minval=0, step=0.5, group=gE)
+
+gX = "Stop and exit"
+exitStyle = input.string("Balanced", "Exit style", options=["Balanced", "High win", "Max profit", "Custom"], group=gX,
+     tooltip="Balanced: book 1/3 at +1.5R, stop to break-even, rest trails. High win: book 1/2 at +1R, stop to break-even, rest trails. Max profit: trailing exit only. Custom: the three settings below.")
+cBookPct = input.float(33, "Custom: book % of the position", minval=0, maxval=100, step=1, group=gX)
+cBookR = input.float(1.5, "Custom: at +R", minval=0.25, step=0.25, group=gX)
+cBeR = input.float(1.5, "Custom: stop to break-even at +R (0 = never)", minval=0, step=0.25, group=gX)
+atrLen = input.int(14, "ATR length", minval=1, group=gX)
+stopMult = input.float(3.0, "Initial stop (x ATR below entry) = 1R", minval=0.5, step=0.5, group=gX)
+trailMult = input.float(5.0, "Trailing exit (x ATR below highest high since entry)", minval=1.0, step=0.5, group=gX)
+beBuf = input.float(0.3, "Break-even stop above entry (%), covers costs", minval=0, step=0.1, group=gX)
+maxHold = input.int(250, "Max days in a trade", minval=10, group=gX)
+
+gR = "Position size"
+capital = input.float(1000000, "Capital (Rs)", minval=0, step=10000, group=gR)
+riskPct = input.float(1.0, "Risk per trade (% of capital)", minval=0.1, step=0.1, group=gR, tooltip="Shares = capital x risk % / (entry - stop), capped by the max position. The research portfolio risked 1% per trade with at most 10 open positions.")
+maxAllocPct = input.float(20.0, "Max position (% of capital)", minval=1, step=1, group=gR)
+
+gV = "Display"
+showTrail = input.bool(true, "Show entry, stop, target and trailing line", group=gV)
+showPast = input.bool(true, "Show past trades with their result", group=gV)
+showTT = input.bool(false, "Show SMA 50 / 150 / 200", group=gV)
+showDash = input.bool(true, "Show dashboard", group=gV)
+dashPos = input.string("Top Right", "Dashboard position", options=["Top Left", "Top Right", "Bottom Left", "Bottom Right"], group=gV)
+
+float bookFrac = exitStyle == "Balanced" ? 0.33 : exitStyle == "High win" ? 0.5 : exitStyle == "Max profit" ? 0.0 : cBookPct / 100
+float bookR = exitStyle == "Balanced" ? 1.5 : exitStyle == "High win" ? 1.0 : cBookR
+float beR = exitStyle == "Balanced" ? 1.5 : exitStyle == "High win" ? 1.0 : exitStyle == "Max profit" ? 0.0 : cBeR
+
+// ─── SERIES ──────────────────────────────────────────────────────────────────
+float sma50 = ta.sma(close, 50)
+float sma150 = ta.sma(close, 150)
+float sma200 = ta.sma(close, 200)
+float ema10 = ta.ema(close, 10)
+float ema20 = ta.ema(close, 20)
+float atr = ta.atr(atrLen)
+float turnCr = ta.sma(close * volume, 50) / 1e7
+float vAvg = ta.sma(volume, 50)[1]                         // average volume of the 50 bars before today
+bool tt = close > sma50 and sma50 > sma150 and sma150 > sma200 and sma200 > sma200[20]
+bool mktOk = request.security(mktSym, timeframe.period, close > ta.sma(close, 200), lookahead=barmerge.lookahead_off, ignore_invalid_symbol=true)
+bool liqOk = not useLiq or (close >= minPrice and turnCr >= minTurnCr)
+
+// pullback depth of the n bars ending `lag` bars ago: (highest high - lowest low) / highest high
+depth(int n, int lag) =>
+    float hi = ta.highest(high, n)[lag]
+    float lo = ta.lowest(low, n)[lag]
+    (hi - lo) / hi
+
+// every ta.* value is computed on every bar first: Pine v6 evaluates "and" / "or" lazily
+float hh252prev = ta.highest(high, 252)[1]
+float hi252 = ta.highest(high, 252)
+float hh10prev = ta.highest(high, 10)[1]
+float hh15prev = ta.highest(high, 15)[1]
+float ll15prev = ta.lowest(low, 15)[1]
+float ll50lag10 = ta.lowest(low, 50)[10]
+float vol10prev = ta.sma(volume, 10)[1]
+float d1 = depth(20, 31)
+float d2 = depth(15, 11)
+float d3 = depth(10, 1)
+float dQ = depth(15, 1)
+
+// 52W: first close above the previous 52 weeks' high
+bool brk52 = close > hh252prev
+bool sig52 = brk52 and not brk52[1] and tt and mktOk
+
+// VCP: three contractions, each shallower, volume drying up, breakout of the last 10 days
+bool vcpBase = tt and d3 < d2 and d2 < d1 and d3 <= 0.10 and d1 <= 0.35 and vol10prev < vAvg and close >= 0.75 * hi252
+bool vcpRaw = vcpBase and close > hh10prev and volume >= vAvg
+bool sigVCP = vcpRaw and not vcpRaw[1] and mktOk
+
+// Q: big prior move, tight 15-day flag riding the EMAs, breakout of the flag on volume
+bool qPrior = close[10] / ll50lag10 - 1 >= 0.30
+bool qFlag = dQ <= 0.15 and ll15prev >= ema20[1] * 0.97 and ema10 > ema20
+bool qRaw = qPrior and qFlag and close > hh15prev and volume >= 1.5 * vAvg
+bool sigQ = qRaw and not qRaw[1] and mktOk
+
+// EP: gap up on heavy volume, strong green close, above the 200-day SMA
+bool sigEP = open / close[1] - 1 >= 0.04 and volume >= 3 * vAvg and close >= open and close - low >= 0.5 * (high - low) and close > sma200
+
+bool fQ = useQ and sigQ and liqOk
+bool fEP = useEP and sigEP and liqOk
+bool fVCP = useVCP and sigVCP and liqOk
+bool f52 = use52 and sig52 and liqOk
+bool setup = fQ or fEP or fVCP or f52
+string setupTag = fQ ? "Q" : fEP ? "EP" : fVCP ? "VCP" : f52 ? "52W" : ""
+
+// ─── TRADE STATE (advanced on closed bars only) ──────────────────────────────
+var bool inPos = false
+var bool pending = false
+var float sigAtr = na
+var float entryPx = na
+var float riskPx = na          // 1R in price
+var float stopPx = na
+var float targetPx = na
+var float hhSince = na
+var float trailPx = na
+var float mfeR = 0.0
+var float remaining = 0.0      // fraction of the position still held
+var float realized = 0.0       // sum of fraction x fill price / entry already sold
+var bool booked = false
+var bool atBE = false
+var int entryBar = na
+var string tradeTag = ""
+var int exitBar = -1
+var int nT = 0
+var int nW = 0
+var float sumRet = 0.0
+var float grossW = 0.0
+var float grossL = 0.0
+
+bool buySig = false
+bool bookSig = false
+bool exitSig = false
+float bookPx = na
+float exitPx = na
+string exitWhy = ""
+
+if barstate.isconfirmed
+    bool firstBar = false
+    // 1) the entry: the bar after a signal opens the trade at its open
+    if pending
+        pending := false
+        inPos := true
+        firstBar := true
+        entryPx := open
+        riskPx := stopMult * sigAtr
+        stopPx := entryPx - riskPx
+        targetPx := bookFrac > 0 ? entryPx + bookR * riskPx : na
+        hhSince := high
+        mfeR := 0.0
+        remaining := 1.0
+        realized := 0.0
+        booked := bookFrac <= 0
+        atBE := false
+        entryBar := bar_index
+    // 2) managing the trade (same order as the research: stop, booking, break-even, trailing exit)
+    if inPos
+        if not firstBar
+            hhSince := math.max(hhSince, high)
+        mfeR := math.max(mfeR, (high - entryPx) / riskPx)
+        if low <= stopPx
+            exitPx := firstBar ? stopPx : math.min(open, stopPx)
+            realized += remaining * exitPx / entryPx
+            remaining := 0.0
+            exitSig := true
+            exitWhy := atBE ? "break-even" : "stop"
+        else
+            if not booked and high >= targetPx
+                bookPx := firstBar ? targetPx : math.max(open, targetPx)
+                realized += bookFrac * bookPx / entryPx
+                remaining -= bookFrac
+                booked := true
+                bookSig := true
+            if beR > 0 and mfeR >= beR and not atBE
+                stopPx := math.max(stopPx, entryPx * (1 + beBuf / 100))
+                atBE := true
+            trailPx := math.max(hhSince - trailMult * atr, stopPx)
+            if not firstBar and close < trailPx
+                exitPx := close
+                realized += remaining * exitPx / entryPx
+                remaining := 0.0
+                exitSig := true
+                exitWhy := "trail"
+            else if bar_index - entryBar >= maxHold
+                exitPx := close
+                realized += remaining * exitPx / entryPx
+                remaining := 0.0
+                exitSig := true
+                exitWhy := "time"
+        if bookSig and showPast
+            label.new(bar_index, high, "booked " + str.tostring(math.round(bookFrac * 100)) + "%\n+" + str.tostring((bookPx / entryPx - 1) * 100, "0.0") + "%",
+                 style=label.style_label_down, color=color.new(#2962FF, 20), textcolor=color.white, size=size.tiny)
+        if exitSig
+            float r = realized - 1                       // the whole trade, bookings included
+            nT += 1
+            nW += r > 0 ? 1 : 0
+            sumRet += r
+            grossW += r > 0 ? r : 0
+            grossL += r <= 0 ? -r : 0
+            inPos := false
+            exitBar := bar_index
+            if showPast
+                label.new(bar_index, high, (r >= 0 ? "+" : "") + str.tostring(r * 100, "0.0") + "%\n" + exitWhy, style=label.style_label_down,
+                     color=r >= 0 ? color.new(#1F9D55, 15) : color.new(#D64541, 15), textcolor=color.white, size=size.small)
+    // 3) a new signal (not while in a trade, not on the bar a trade closed)
+    if setup and not inPos and not pending and bar_index > exitBar
+        buySig := true
+        pending := true
+        sigAtr := atr
+        tradeTag := setupTag
+
+// ─── PLOTS ───────────────────────────────────────────────────────────────────
+bool showLines = showTrail and (inPos or exitSig)
+if buySig
+    label.new(bar_index, low, "BUY
+" + setupTag, style=label.style_label_up, color=setupTag == "Q" ? color.new(#00897B, 0) : setupTag == "EP" ? color.new(#8E24AA, 0) : setupTag == "VCP" ? color.new(#1565C0, 0) : color.new(#1F9D55, 0), textcolor=color.white, size=size.small)
+plotshape(buySig, "Buy signal (enter next open)", shape.triangleup, location.belowbar, color.new(#1F9D55, 0), size=size.tiny)
+plot(showLines ? trailPx : na, "Trailing exit", color=color.new(#FF9800, 0), style=plot.style_linebr, linewidth=2)
+plot(showLines ? stopPx : na, "Stop (moves to break-even)", color=color.new(#D64541, 30), style=plot.style_linebr, linewidth=1)
+plot(showLines and not booked ? targetPx : na, "Booking target", color=color.new(#2962FF, 20), style=plot.style_linebr, linewidth=1)
+plot(showLines ? entryPx : na, "Entry", color=color.new(#787B86, 40), style=plot.style_linebr, linewidth=1)
+plot(showTT ? sma50 : na, "SMA 50", color=color.new(#2962FF, 30))
+plot(showTT ? sma150 : na, "SMA 150", color=color.new(#FF9800, 30))
+plot(showTT ? sma200 : na, "SMA 200", color=color.new(#9C27B0, 30))
+bgcolor(not mktOk ? color.new(#787B86, 93) : na, title="Market filter off (index below 200 SMA)")
+
+// ─── ALERTS (bar close) ──────────────────────────────────────────────────────
+alertcondition(buySig, "MomSetups: Buy signal", "{{ticker}}: momentum setup (Q / EP / VCP / 52W). Enter at the next open; stop 3 ATR below the entry.")
+alertcondition(bookSig, "MomSetups: Book partial profit", "{{ticker}}: booking target reached; book part of the position and move the stop to break-even.")
+alertcondition(exitSig, "MomSetups: Exit", "{{ticker}}: exit signal (stop, break-even or close below the trailing line).")
+if buySig
+    alert(syminfo.ticker + ": " + setupTag + " setup at " + str.tostring(close, format.mintick) + ". Enter next open, stop about " + str.tostring(close - stopMult * atr, format.mintick), alert.freq_once_per_bar_close)
+if bookSig
+    alert(syminfo.ticker + ": book " + str.tostring(math.round(bookFrac * 100)) + "% at " + str.tostring(bookPx, format.mintick) + ", stop to break-even", alert.freq_once_per_bar_close)
+if exitSig
+    alert(syminfo.ticker + ": exit (" + exitWhy + ") at " + str.tostring(exitPx, format.mintick), alert.freq_once_per_bar_close)
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+pBg = color.new(#2B2F36, 5)
+pTxt = #E7EAEE
+pMut = #A9B0B9
+tPos = dashPos == "Top Left" ? position.top_left : dashPos == "Top Right" ? position.top_right : dashPos == "Bottom Left" ? position.bottom_left : position.bottom_right
+var table dash = table.new(tPos, 2, 9, bgcolor=pBg, frame_color=color.new(#6E7781, 40), frame_width=1, border_color=color.new(#535C66, 60), border_width=1)
+dCell(int r, string k, string v, color vc) =>
+    table.cell(dash, 0, r, k, text_color=pMut, text_size=size.small, text_halign=text.align_left)
+    table.cell(dash, 1, r, v, text_color=vc, text_size=size.small, text_halign=text.align_left)
+
+if showDash and barstate.islast
+    float riskPS = inPos ? riskPx : pending ? stopMult * sigAtr : stopMult * atr
+    float qty = riskPS > 0 ? math.floor(math.min(capital * riskPct / 100 / riskPS, capital * maxAllocPct / 100 / close)) : na
+    string state = inPos ? tradeTag + " trade since " + str.format_time(time[bar_index - entryBar], "dd MMM yyyy", "Asia/Kolkata") : pending ? "BUY (" + tradeTag + ") at next open" : "Waiting"
+    string styleTxt = exitStyle + (bookFrac > 0 ? " · book " + str.tostring(math.round(bookFrac * 100)) + "% at +" + str.tostring(bookR) + "R" : "") + (beR > 0 ? " · BE at +" + str.tostring(beR) + "R" : "")
+    table.cell(dash, 0, 0, "MOMENTUM SETUPS", text_color=pTxt, text_size=size.small, text_halign=text.align_left)
+    table.cell(dash, 1, 0, timeframe.isdaily ? "daily" : "use DAILY chart", text_color=timeframe.isdaily ? pMut : color.orange, text_size=size.small)
+    dCell(1, "Exit style", styleTxt, pTxt)
+    dCell(2, "State", state, inPos or pending ? #1F9D55 : pTxt)
+    dCell(3, "Open P&L", inPos ? str.tostring((realized + remaining * close / entryPx - 1) * 100, "+0.0;-0.0") + "%" + (booked and bookFrac > 0 ? " (part booked)" : "") : "–", inPos ? (realized + remaining * close / entryPx >= 1 ? #1F9D55 : #D64541) : pMut)
+    dCell(4, "Stop / target / trail", inPos ? str.tostring(stopPx, format.mintick) + (atBE ? " (BE)" : "") + " / " + (booked ? "done" : str.tostring(targetPx, format.mintick)) + " / " + str.tostring(trailPx, format.mintick) : "–", pTxt)
+    dCell(5, "Shares at " + str.tostring(riskPct, "0.0") + "% risk", na(qty) ? "–" : str.tostring(qty, "#"), pTxt)
+    dCell(6, "Market filter", mktOk ? "ON (index > 200 SMA)" : "OFF", mktOk ? #1F9D55 : color.orange)
+    dCell(7, "Trades on this chart", str.tostring(nT) + (nT > 0 ? "  ·  " + str.tostring(100.0 * nW / nT, "0") + "% win" : ""), pTxt)
+    dCell(8, "Avg / profit factor", nT > 0 ? str.tostring(sumRet / nT * 100, "+0.0;-0.0") + "%  ·  " + (grossL > 0 ? str.tostring(grossW / grossL, "0.00") : "–") : "–", pTxt)

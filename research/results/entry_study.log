@@ -1,0 +1,50 @@
+371 stocks, 49 entries x 6 exits
+  done: 52W breakout (reference)
+  done: VCP last<= 10%, vol>=1.0x
+  done: VCP last<= 10%, vol>=1.0x + mkt
+  done: VCP last<= 10%, vol>=1.5x
+  done: VCP last<= 10%, vol>=1.5x + mkt
+  done: VCP last<= 15%, vol>=1.0x
+  done: VCP last<= 15%, vol>=1.0x + mkt
+  done: VCP last<= 15%, vol>=1.5x
+  done: VCP last<= 15%, vol>=1.5x + mkt
+  done: Qullamaggie move>=30%, flag 10d<=12%
+  done: Qullamaggie move>=30%, flag 10d<=12% + mkt
+  done: Qullamaggie move>=30%, flag 10d<=12%, ADR>=4
+  done: Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt
+  done: Qullamaggie move>=30%, flag 15d<=15%
+  done: Qullamaggie move>=30%, flag 15d<=15% + mkt
+  done: Qullamaggie move>=30%, flag 15d<=15%, ADR>=4
+  done: Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt
+  done: Qullamaggie move>=30%, flag 20d<=20%
+  done: Qullamaggie move>=30%, flag 20d<=20% + mkt
+  done: Qullamaggie move>=30%, flag 20d<=20%, ADR>=4
+  done: Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt
+  done: Qullamaggie move>=50%, flag 10d<=12%
+  done: Qullamaggie move>=50%, flag 10d<=12% + mkt
+  done: Qullamaggie move>=50%, flag 10d<=12%, ADR>=4
+  done: Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt
+  done: Qullamaggie move>=50%, flag 15d<=15%
+  done: Qullamaggie move>=50%, flag 15d<=15% + mkt
+  done: Qullamaggie move>=50%, flag 15d<=15%, ADR>=4
+  done: Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt
+  done: Qullamaggie move>=50%, flag 20d<=20%
+  done: Qullamaggie move>=50%, flag 20d<=20% + mkt
+  done: Qullamaggie move>=50%, flag 20d<=20%, ADR>=4
+  done: Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt
+  done: EP gap>=4%, vol>=3x
+  done: EP gap>=4%, vol>=3x + neglected
+  done: EP gap>=4%, vol>=3x + mkt
+  done: EP gap>=4%, vol>=3x + above 200 SMA
+  done: EP gap>=4%, vol>=5x
+  done: EP gap>=4%, vol>=5x + neglected
+  done: EP gap>=4%, vol>=5x + mkt
+  done: EP gap>=4%, vol>=5x + above 200 SMA
+  done: EP gap>=8%, vol>=3x
+  done: EP gap>=8%, vol>=3x + neglected
+  done: EP gap>=8%, vol>=3x + mkt
+  done: EP gap>=8%, vol>=3x + above 200 SMA
+  done: EP gap>=8%, vol>=5x
+  done: EP gap>=8%, vol>=5x + neglected
+  done: EP gap>=8%, vol>=5x + mkt
+  done: EP gap>=8%, vol>=5x + above 200 SMA

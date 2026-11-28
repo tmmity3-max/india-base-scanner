@@ -1,0 +1,295 @@
+entry,exit,is_n,is_win,is_avg,is_pf,is_eR,oos_n,oos_win,oos_avg,oos_pf,oos_eR,is_pos_years
+52W breakout (reference),"Max profit: 3ATR stop, 5ATR trail",976,41.7,9.19,2.69,0.837,1606,40.2,11.42,3.02,1.056,5
+52W breakout (reference),"Balanced: 1/3 at 1.5R, BE, 5ATR trail",1012,51.4,6.55,2.32,0.602,1667,48.1,7.63,2.43,0.697,5
+52W breakout (reference),"Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",2458,48.4,-0.27,0.87,-0.041,4148,50.4,-0.01,1.0,-0.023,3
+52W breakout (reference),"Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",2187,47.2,0.18,1.08,0.028,3630,46.9,0.4,1.16,0.066,4
+52W breakout (reference),"LOD stop, 1/3 at 2R, BE, 20 EMA",1938,36.0,0.64,1.22,0.064,3203,35.5,0.93,1.3,0.121,4
+52W breakout (reference),"LOD stop, 50 SMA close",1580,26.7,2.74,1.76,0.406,2596,26.8,3.66,1.97,0.49,4
+"VCP last<= 10%, vol>=1.0x","Max profit: 3ATR stop, 5ATR trail",816,38.0,7.27,2.4,0.706,1302,38.9,11.15,3.12,1.161,6
+"VCP last<= 10%, vol>=1.0x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",841,47.8,4.72,1.99,0.479,1339,47.6,7.11,2.45,0.736,6
+"VCP last<= 10%, vol>=1.0x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",1286,46.4,-0.26,0.86,-0.017,2085,48.8,0.01,1.0,0.004,4
+"VCP last<= 10%, vol>=1.0x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",1243,44.9,0.08,1.04,0.056,2008,45.9,0.58,1.26,0.124,5
+"VCP last<= 10%, vol>=1.0x","LOD stop, 1/3 at 2R, BE, 20 EMA",1199,35.4,0.55,1.21,0.121,1950,34.1,0.88,1.32,0.157,5
+"VCP last<= 10%, vol>=1.0x","LOD stop, 50 SMA close",1102,26.3,2.41,1.77,0.521,1766,24.6,3.64,2.1,0.672,5
+"VCP last<= 10%, vol>=1.0x + mkt","Max profit: 3ATR stop, 5ATR trail",714,38.1,7.98,2.54,0.794,1237,38.0,10.44,2.96,1.114,5
+"VCP last<= 10%, vol>=1.0x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",733,48.4,5.15,2.09,0.526,1272,46.9,6.54,2.32,0.695,5
+"VCP last<= 10%, vol>=1.0x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",1117,46.4,-0.26,0.86,-0.003,1916,49.0,0.02,1.01,0.003,4
+"VCP last<= 10%, vol>=1.0x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",1083,44.8,0.01,1.01,0.049,1852,45.7,0.54,1.24,0.102,4
+"VCP last<= 10%, vol>=1.0x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",1045,35.3,0.48,1.18,0.108,1801,33.6,0.77,1.28,0.123,5
+"VCP last<= 10%, vol>=1.0x + mkt","LOD stop, 50 SMA close",959,26.1,2.61,1.83,0.57,1640,24.0,3.45,2.03,0.604,5
+"VCP last<= 10%, vol>=1.5x","Max profit: 3ATR stop, 5ATR trail",656,37.8,6.56,2.23,0.64,1048,39.1,10.88,3.06,1.106,6
+"VCP last<= 10%, vol>=1.5x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",674,47.2,4.08,1.84,0.421,1066,47.8,7.26,2.48,0.732,6
+"VCP last<= 10%, vol>=1.5x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",883,49.6,-0.37,0.82,-0.071,1507,50.4,-0.03,0.98,-0.007,2
+"VCP last<= 10%, vol>=1.5x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",868,47.5,0.04,1.02,0.019,1470,48.6,0.62,1.27,0.113,4
+"VCP last<= 10%, vol>=1.5x","LOD stop, 1/3 at 2R, BE, 20 EMA",850,35.8,0.56,1.2,0.11,1436,34.1,1.01,1.33,0.165,5
+"VCP last<= 10%, vol>=1.5x","LOD stop, 50 SMA close",794,27.2,2.29,1.67,0.445,1316,27.0,4.23,2.21,0.705,5
+"VCP last<= 10%, vol>=1.5x + mkt","Max profit: 3ATR stop, 5ATR trail",573,37.9,7.05,2.31,0.709,992,38.4,10.24,2.92,1.07,5
+"VCP last<= 10%, vol>=1.5x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",586,47.1,4.24,1.87,0.441,1009,47.3,6.69,2.35,0.696,6
+"VCP last<= 10%, vol>=1.5x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",771,48.6,-0.44,0.78,-0.075,1394,50.6,-0.01,0.99,-0.015,2
+"VCP last<= 10%, vol>=1.5x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",758,46.7,-0.12,0.95,-0.01,1362,48.5,0.6,1.26,0.085,3
+"VCP last<= 10%, vol>=1.5x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",743,35.1,0.4,1.14,0.076,1334,33.8,0.91,1.3,0.125,4
+"VCP last<= 10%, vol>=1.5x + mkt","LOD stop, 50 SMA close",692,27.0,2.43,1.71,0.466,1228,26.5,4.1,2.17,0.634,5
+"VCP last<= 15%, vol>=1.0x","Max profit: 3ATR stop, 5ATR trail",924,37.7,7.06,2.29,0.673,1531,38.0,11.23,3.03,1.116,6
+"VCP last<= 15%, vol>=1.0x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",955,46.9,4.55,1.9,0.452,1579,47.1,7.19,2.4,0.709,6
+"VCP last<= 15%, vol>=1.0x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",1535,46.8,-0.23,0.88,-0.019,2660,48.4,0.0,1.0,-0.009,3
+"VCP last<= 15%, vol>=1.0x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",1482,44.8,0.2,1.09,0.056,2533,44.9,0.63,1.27,0.108,4
+"VCP last<= 15%, vol>=1.0x","LOD stop, 1/3 at 2R, BE, 20 EMA",1427,35.6,0.66,1.25,0.126,2458,34.3,0.95,1.33,0.15,5
+"VCP last<= 15%, vol>=1.0x","LOD stop, 50 SMA close",1286,25.7,2.44,1.75,0.494,2186,23.9,3.66,2.06,0.623,5
+"VCP last<= 15%, vol>=1.0x + mkt","Max profit: 3ATR stop, 5ATR trail",809,38.2,7.84,2.45,0.765,1448,37.4,10.64,2.91,1.08,6
+"VCP last<= 15%, vol>=1.0x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",831,47.9,5.09,2.03,0.509,1491,46.6,6.72,2.3,0.678,5
+"VCP last<= 15%, vol>=1.0x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",1331,46.7,-0.21,0.89,-0.004,2422,48.4,0.0,1.0,-0.011,3
+"VCP last<= 15%, vol>=1.0x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",1289,44.9,0.22,1.1,0.062,2319,44.8,0.55,1.23,0.084,4
+"VCP last<= 15%, vol>=1.0x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",1240,35.7,0.69,1.26,0.129,2252,34.0,0.83,1.29,0.12,5
+"VCP last<= 15%, vol>=1.0x + mkt","LOD stop, 50 SMA close",1114,25.9,2.75,1.85,0.545,2016,23.5,3.38,1.97,0.552,5
+"VCP last<= 15%, vol>=1.5x","Max profit: 3ATR stop, 5ATR trail",756,38.2,6.49,2.17,0.617,1265,38.3,11.16,3.01,1.082,6
+"VCP last<= 15%, vol>=1.5x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",782,47.3,4.09,1.81,0.41,1293,47.2,7.35,2.43,0.707,6
+"VCP last<= 15%, vol>=1.5x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",1073,49.5,-0.34,0.83,-0.07,1970,50.3,0.01,1.0,-0.018,3
+"VCP last<= 15%, vol>=1.5x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",1055,46.9,0.22,1.1,0.033,1907,47.0,0.72,1.29,0.101,5
+"VCP last<= 15%, vol>=1.5x","LOD stop, 1/3 at 2R, BE, 20 EMA",1033,35.9,0.74,1.26,0.123,1859,34.5,1.12,1.36,0.161,5
+"VCP last<= 15%, vol>=1.5x","LOD stop, 50 SMA close",951,26.6,2.45,1.7,0.418,1678,26.3,4.25,2.16,0.713,5
+"VCP last<= 15%, vol>=1.5x + mkt","Max profit: 3ATR stop, 5ATR trail",658,38.9,7.22,2.32,0.704,1194,37.9,10.46,2.88,1.042,5
+"VCP last<= 15%, vol>=1.5x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",678,47.9,4.47,1.9,0.447,1219,47.0,6.8,2.31,0.673,5
+"VCP last<= 15%, vol>=1.5x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",934,48.9,-0.35,0.83,-0.062,1810,50.3,0.03,1.02,-0.022,3
+"VCP last<= 15%, vol>=1.5x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",919,46.9,0.22,1.09,0.032,1757,47.1,0.7,1.29,0.079,4
+"VCP last<= 15%, vol>=1.5x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",900,36.1,0.76,1.26,0.124,1716,34.4,1.05,1.34,0.132,4
+"VCP last<= 15%, vol>=1.5x + mkt","LOD stop, 50 SMA close",823,27.2,2.85,1.83,0.481,1557,25.8,3.92,2.07,0.572,5
+"Qullamaggie move>=30%, flag 10d<=12%","Max profit: 3ATR stop, 5ATR trail",383,38.1,9.91,2.62,0.854,757,42.1,13.8,3.32,1.212,5
+"Qullamaggie move>=30%, flag 10d<=12%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",386,45.3,6.56,2.16,0.557,768,49.1,8.94,2.61,0.796,5
+"Qullamaggie move>=30%, flag 10d<=12%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",492,43.5,-0.21,0.91,-0.12,1072,47.8,-0.5,0.79,-0.037,2
+"Qullamaggie move>=30%, flag 10d<=12%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",470,42.3,0.47,1.18,-0.014,1005,46.0,0.1,1.04,0.085,2
+"Qullamaggie move>=30%, flag 10d<=12%","LOD stop, 1/3 at 2R, BE, 20 EMA",455,31.9,0.91,1.28,0.066,951,33.1,0.65,1.19,0.154,4
+"Qullamaggie move>=30%, flag 10d<=12%","LOD stop, 50 SMA close",424,24.5,4.64,2.18,0.662,900,26.7,3.19,1.78,0.583,4
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","Max profit: 3ATR stop, 5ATR trail",329,39.2,11.59,2.96,1.0,658,40.0,11.9,2.9,1.098,5
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",332,47.0,7.76,2.43,0.663,664,46.8,8.2,2.41,0.761,5
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",422,42.7,-0.21,0.91,-0.117,914,48.0,-0.54,0.77,-0.081,2
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",403,40.9,0.59,1.21,0.008,856,45.4,0.02,1.01,0.037,2
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",389,31.9,1.19,1.35,0.115,810,32.6,0.7,1.2,0.115,4
+"Qullamaggie move>=30%, flag 10d<=12% + mkt","LOD stop, 50 SMA close",359,25.6,5.55,2.43,0.809,767,26.1,3.17,1.78,0.51,4
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",207,39.6,10.6,2.59,0.82,455,43.3,17.84,3.74,1.405,5
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",207,46.4,7.89,2.27,0.612,460,49.3,11.22,2.82,0.884,6
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",232,40.5,-0.01,1.0,-0.116,560,46.2,-0.88,0.68,-0.087,2
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",229,41.0,0.85,1.27,-0.058,541,45.3,-0.43,0.86,-0.008,2
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",225,30.7,1.31,1.35,-0.016,525,30.9,0.06,1.01,0.017,4
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4","LOD stop, 50 SMA close",215,23.7,5.04,2.14,0.341,509,25.5,3.78,1.82,0.514,5
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",182,41.8,12.8,3.01,0.986,375,39.7,14.45,3.02,1.172,6
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",182,48.4,9.5,2.61,0.733,378,45.5,9.69,2.43,0.784,6
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",206,38.8,-0.2,0.93,-0.146,457,46.0,-1.03,0.63,-0.174,2
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",203,38.9,0.88,1.27,-0.059,442,44.1,-0.56,0.83,-0.097,2
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",199,30.2,1.51,1.39,0.011,431,29.9,0.07,1.02,-0.054,4
+"Qullamaggie move>=30%, flag 10d<=12%, ADR>=4 + mkt","LOD stop, 50 SMA close",189,24.3,6.05,2.36,0.46,417,24.5,3.7,1.79,0.39,5
+"Qullamaggie move>=30%, flag 15d<=15%","Max profit: 3ATR stop, 5ATR trail",138,42.8,15.19,3.87,1.32,264,42.0,14.72,3.64,1.431,5
+"Qullamaggie move>=30%, flag 15d<=15%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",138,49.3,10.04,3.01,0.868,267,52.8,10.08,3.09,0.978,5
+"Qullamaggie move>=30%, flag 15d<=15%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",150,52.0,0.63,1.27,0.066,298,52.3,-0.04,0.98,0.062,6
+"Qullamaggie move>=30%, flag 15d<=15%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",149,48.3,1.85,1.77,0.191,292,49.7,0.43,1.16,0.177,6
+"Qullamaggie move>=30%, flag 15d<=15%","LOD stop, 1/3 at 2R, BE, 20 EMA",147,35.4,2.31,1.74,0.241,290,34.1,0.97,1.28,0.227,4
+"Qullamaggie move>=30%, flag 15d<=15%","LOD stop, 50 SMA close",142,28.9,8.37,3.19,1.184,282,31.2,4.87,2.23,0.867,5
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","Max profit: 3ATR stop, 5ATR trail",119,44.5,16.36,4.25,1.439,231,43.3,15.16,3.76,1.493,5
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",119,51.3,10.75,3.24,0.947,233,53.2,10.23,3.18,1.01,4
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",129,51.2,0.74,1.32,0.111,256,52.0,-0.1,0.95,0.035,5
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",129,47.3,2.11,1.87,0.241,251,49.4,0.35,1.13,0.151,5
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",127,35.4,2.66,1.85,0.305,251,33.1,0.79,1.23,0.162,6
+"Qullamaggie move>=30%, flag 15d<=15% + mkt","LOD stop, 50 SMA close",123,28.5,8.19,3.13,1.112,246,30.1,4.75,2.24,0.756,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",49,51.0,23.43,5.32,1.827,118,44.1,19.64,4.22,1.578,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",49,55.1,17.15,4.4,1.333,120,54.2,13.15,3.37,1.049,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",50,48.0,2.68,1.9,0.447,124,53.2,-0.12,0.95,0.063,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",50,46.0,4.67,2.66,0.525,123,49.6,0.01,1.0,0.144,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",50,38.0,5.65,2.74,0.523,122,33.6,0.72,1.18,0.165,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4","LOD stop, 50 SMA close",49,30.6,12.41,4.05,1.276,121,30.6,6.16,2.37,0.811,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",45,53.3,25.52,5.87,1.982,96,46.9,20.73,4.52,1.675,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",45,55.6,18.46,4.7,1.432,97,55.7,13.54,3.54,1.088,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",46,45.7,2.42,1.76,0.463,99,53.5,0.0,1.0,0.052,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",46,45.7,4.74,2.58,0.567,98,50.0,0.23,1.07,0.144,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",46,37.0,5.67,2.67,0.549,98,32.7,0.62,1.16,0.091,5
+"Qullamaggie move>=30%, flag 15d<=15%, ADR>=4 + mkt","LOD stop, 50 SMA close",45,28.9,13.49,4.2,1.421,98,29.6,6.18,2.44,0.576,5
+"Qullamaggie move>=30%, flag 20d<=20%","Max profit: 3ATR stop, 5ATR trail",32,34.4,5.86,2.26,0.58,44,45.5,22.32,5.66,2.259,5
+"Qullamaggie move>=30%, flag 20d<=20%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",32,50.0,4.53,2.04,0.429,44,47.7,13.54,3.86,1.341,5
+"Qullamaggie move>=30%, flag 20d<=20%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",32,56.2,0.04,1.02,-0.008,49,38.8,-2.32,0.18,-0.355,3
+"Qullamaggie move>=30%, flag 20d<=20%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",32,50.0,1.22,1.52,0.193,49,40.8,-2.5,0.24,-0.374,3
+"Qullamaggie move>=30%, flag 20d<=20%","LOD stop, 1/3 at 2R, BE, 20 EMA",32,31.2,0.93,1.27,0.171,48,27.1,-0.65,0.83,-0.016,3
+"Qullamaggie move>=30%, flag 20d<=20%","LOD stop, 50 SMA close",32,21.9,0.51,1.12,0.026,47,31.9,7.92,2.96,1.151,3
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","Max profit: 3ATR stop, 5ATR trail",29,34.5,7.04,2.55,0.708,38,50.0,17.77,5.28,2.023,4
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",29,51.7,5.44,2.29,0.528,38,52.6,10.55,3.59,1.183,5
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",29,55.2,0.1,1.05,0.018,40,35.0,-2.4,0.16,-0.396,3
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",29,48.3,1.42,1.58,0.24,40,37.5,-2.45,0.27,-0.4,3
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",29,34.5,1.51,1.45,0.279,40,22.5,-1.58,0.58,-0.293,3
+"Qullamaggie move>=30%, flag 20d<=20% + mkt","LOD stop, 50 SMA close",29,24.1,1.12,1.27,0.14,40,27.5,3.0,1.77,0.169,3
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",2,100.0,26.13,99.0,2.147,7,42.9,63.08,10.2,4.799,2
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",2,100.0,23.76,99.0,1.926,7,42.9,42.65,7.22,3.237,2
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",2,50.0,1.39,2.32,-0.155,7,28.6,-3.17,0.04,-0.402,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",2,50.0,-0.29,0.73,-0.449,7,28.6,-4.68,0.02,-0.571,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",2,50.0,0.33,1.31,-0.342,7,14.3,0.04,1.01,0.298,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4","LOD stop, 50 SMA close",2,0.0,-1.33,0.0,-0.633,7,28.6,40.55,8.0,6.052,0
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",2,100.0,26.13,99.0,2.147,3,66.7,39.18,10.93,3.149,2
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",2,100.0,23.76,99.0,1.926,3,66.7,28.96,8.34,2.321,2
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",2,50.0,1.39,2.32,-0.155,3,33.3,-1.82,0.12,-0.358,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",2,50.0,-0.29,0.73,-0.449,3,33.3,-4.63,0.03,-0.689,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",2,50.0,0.33,1.31,-0.342,3,0.0,-5.1,0.0,-0.721,1
+"Qullamaggie move>=30%, flag 20d<=20%, ADR>=4 + mkt","LOD stop, 50 SMA close",2,0.0,-1.33,0.0,-0.633,3,33.3,19.15,5.0,0.939,0
+"Qullamaggie move>=50%, flag 10d<=12%","Max profit: 3ATR stop, 5ATR trail",103,49.5,21.77,4.95,1.768,222,41.0,18.86,3.87,1.426,6
+"Qullamaggie move>=50%, flag 10d<=12%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",103,53.4,14.71,3.8,1.183,223,49.3,11.25,2.85,0.852,6
+"Qullamaggie move>=50%, flag 10d<=12%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",117,45.3,1.02,1.39,-0.051,274,46.7,-1.22,0.58,-0.171,3
+"Qullamaggie move>=50%, flag 10d<=12%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",113,45.1,3.3,2.14,0.155,262,45.0,-0.05,0.98,0.008,5
+"Qullamaggie move>=50%, flag 10d<=12%","LOD stop, 1/3 at 2R, BE, 20 EMA",111,36.9,4.24,2.21,0.299,252,33.7,1.09,1.27,0.17,5
+"Qullamaggie move>=50%, flag 10d<=12%","LOD stop, 50 SMA close",108,30.6,9.99,3.48,0.855,244,26.2,5.49,2.22,0.695,4
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","Max profit: 3ATR stop, 5ATR trail",91,53.8,24.95,6.1,2.026,184,37.5,13.27,2.88,1.045,6
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",91,57.1,17.03,4.64,1.371,185,44.9,9.42,2.43,0.739,6
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",105,42.9,0.87,1.32,-0.076,221,48.4,-1.21,0.57,-0.203,3
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",101,42.6,3.49,2.17,0.16,212,45.3,-0.04,0.99,0.025,5
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",99,37.4,4.74,2.37,0.351,205,33.7,1.25,1.31,0.197,5
+"Qullamaggie move>=50%, flag 10d<=12% + mkt","LOD stop, 50 SMA close",96,32.3,11.63,3.98,1.046,198,25.8,5.4,2.19,0.717,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",71,52.1,24.25,5.29,1.836,174,42.5,22.38,4.3,1.653,6
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",71,56.3,18.09,4.42,1.373,174,50.6,13.15,3.09,0.965,6
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",78,43.6,1.82,1.71,0.025,206,48.1,-1.11,0.63,-0.159,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",76,46.1,5.36,2.94,0.38,198,46.5,-0.1,0.97,0.001,6
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",74,41.9,6.52,3.04,0.559,192,34.9,1.31,1.32,0.192,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4","LOD stop, 50 SMA close",74,32.4,12.16,4.17,1.101,185,29.2,6.91,2.49,0.864,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",64,56.2,26.74,6.23,2.013,143,39.2,15.46,3.11,1.19,6
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",64,59.4,20.02,5.15,1.512,143,46.9,11.09,2.63,0.853,6
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",71,40.8,1.47,1.54,-0.017,167,49.1,-0.99,0.66,-0.154,4
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",69,43.5,5.45,2.88,0.385,161,46.6,0.12,1.04,0.037,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",67,41.8,6.77,3.03,0.596,158,35.4,1.68,1.42,0.241,5
+"Qullamaggie move>=50%, flag 10d<=12%, ADR>=4 + mkt","LOD stop, 50 SMA close",67,32.8,13.46,4.48,1.247,152,28.3,6.73,2.45,0.868,6
+"Qullamaggie move>=50%, flag 15d<=15%","Max profit: 3ATR stop, 5ATR trail",39,53.8,26.31,6.86,2.009,72,50.0,19.66,4.42,1.602,6
+"Qullamaggie move>=50%, flag 15d<=15%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",39,61.5,17.63,5.4,1.317,72,56.9,12.8,3.43,1.013,6
+"Qullamaggie move>=50%, flag 15d<=15%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",39,46.2,1.99,1.65,0.047,75,49.3,-0.54,0.81,-0.042,5
+"Qullamaggie move>=50%, flag 15d<=15%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",39,46.2,4.39,2.35,0.26,75,45.3,0.26,1.08,0.189,5
+"Qullamaggie move>=50%, flag 15d<=15%","LOD stop, 1/3 at 2R, BE, 20 EMA",39,35.9,6.08,2.53,0.367,75,37.3,1.49,1.41,0.347,4
+"Qullamaggie move>=50%, flag 15d<=15%","LOD stop, 50 SMA close",39,28.2,12.42,3.89,1.011,75,29.3,5.55,2.27,0.836,3
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","Max profit: 3ATR stop, 5ATR trail",34,61.8,31.77,9.93,2.458,57,52.6,25.02,5.62,1.999,6
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",34,67.6,21.39,7.69,1.639,57,57.9,16.02,4.16,1.237,6
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",34,47.1,2.3,1.8,0.158,60,53.3,-0.31,0.88,-0.061,5
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",34,47.1,5.14,2.65,0.409,60,46.7,-0.07,0.98,0.115,5
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",34,38.2,7.2,2.94,0.557,60,38.3,1.5,1.44,0.329,5
+"Qullamaggie move>=50%, flag 15d<=15% + mkt","LOD stop, 50 SMA close",34,29.4,14.82,4.63,1.316,60,31.7,7.27,2.83,1.03,3
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",21,66.7,42.05,12.86,3.2,53,49.1,22.3,4.5,1.712,5
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",21,76.2,32.77,13.3,2.496,53,56.6,16.19,3.81,1.249,5
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",21,47.6,5.32,2.97,0.372,53,49.1,-0.31,0.9,-0.022,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",21,47.6,10.27,4.54,0.861,53,45.3,-0.32,0.91,0.132,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",21,47.6,13.37,5.56,1.077,53,41.5,1.29,1.35,0.358,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4","LOD stop, 50 SMA close",21,33.3,23.88,8.09,2.06,53,32.1,7.13,2.59,1.011,3
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",19,73.7,47.39,16.78,3.602,44,54.5,28.6,6.14,2.193,5
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",19,78.9,36.39,16.23,2.779,44,61.4,20.58,5.02,1.587,5
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",19,47.4,5.06,2.77,0.413,44,52.3,0.31,1.12,0.012,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",19,47.4,10.64,4.46,0.96,44,47.7,0.37,1.12,0.199,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",19,47.4,13.81,5.43,1.183,44,45.5,2.36,1.74,0.472,4
+"Qullamaggie move>=50%, flag 15d<=15%, ADR>=4 + mkt","LOD stop, 50 SMA close",19,31.6,26.02,8.24,2.307,44,36.4,10.09,3.68,1.371,3
+"Qullamaggie move>=50%, flag 20d<=20%","Max profit: 3ATR stop, 5ATR trail",9,55.6,8.51,3.64,0.677,8,37.5,1.54,1.25,0.069,4
+"Qullamaggie move>=50%, flag 20d<=20%","Balanced: 1/3 at 1.5R, BE, 5ATR trail",9,66.7,6.46,3.04,0.491,8,37.5,0.99,1.16,0.04,4
+"Qullamaggie move>=50%, flag 20d<=20%","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",9,55.6,-0.37,0.81,0.012,8,50.0,-3.7,0.14,-0.288,4
+"Qullamaggie move>=50%, flag 20d<=20%","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",9,55.6,-1.46,0.31,-0.202,8,37.5,-5.49,0.07,-0.497,4
+"Qullamaggie move>=50%, flag 20d<=20%","LOD stop, 1/3 at 2R, BE, 20 EMA",9,33.3,-0.46,0.89,0.004,8,12.5,-4.52,0.29,-0.442,3
+"Qullamaggie move>=50%, flag 20d<=20%","LOD stop, 50 SMA close",9,22.2,-0.72,0.84,-0.05,8,12.5,-5.21,0.11,-0.63,2
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","Max profit: 3ATR stop, 5ATR trail",8,62.5,10.83,5.55,0.891,6,50.0,6.38,2.58,0.433,4
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",8,75.0,8.52,4.69,0.681,6,50.0,5.65,2.4,0.395,4
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",8,50.0,-0.66,0.7,-0.017,6,66.7,-2.12,0.28,-0.091,3
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",8,50.0,-1.77,0.25,-0.244,6,50.0,-4.15,0.12,-0.338,3
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",8,37.5,0.52,1.14,0.134,6,16.7,-2.85,0.46,-0.264,3
+"Qullamaggie move>=50%, flag 20d<=20% + mkt","LOD stop, 50 SMA close",8,25.0,0.22,1.05,0.074,6,16.7,-3.57,0.19,-0.497,2
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","Max profit: 3ATR stop, 5ATR trail",2,100.0,26.13,99.0,2.147,3,33.3,9.76,2.13,0.789,2
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","Balanced: 1/3 at 1.5R, BE, 5ATR trail",2,100.0,23.76,99.0,1.926,3,33.3,5.72,1.66,0.466,2
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",2,50.0,1.39,2.32,-0.155,3,33.3,-5.38,0.05,-0.556,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",2,50.0,-0.29,0.73,-0.449,3,0.0,-9.52,0.0,-0.994,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","LOD stop, 1/3 at 2R, BE, 20 EMA",2,50.0,0.33,1.31,-0.342,3,0.0,-9.52,0.0,-0.994,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4","LOD stop, 50 SMA close",2,0.0,-1.33,0.0,-0.633,3,0.0,-9.93,0.0,-1.031,0
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","Max profit: 3ATR stop, 5ATR trail",2,100.0,26.13,99.0,2.147,1,100.0,55.2,99.0,4.413,2
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",2,100.0,23.76,99.0,1.926,1,100.0,43.08,99.0,3.444,2
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",2,50.0,1.39,2.32,-0.155,1,100.0,0.78,99.0,0.085,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",2,50.0,-0.29,0.73,-0.449,1,0.0,-9.48,0.0,-1.033,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",2,50.0,0.33,1.31,-0.342,1,0.0,-9.48,0.0,-1.033,1
+"Qullamaggie move>=50%, flag 20d<=20%, ADR>=4 + mkt","LOD stop, 50 SMA close",2,0.0,-1.33,0.0,-0.633,1,0.0,-9.48,0.0,-1.033,0
+"EP gap>=4%, vol>=3x","Max profit: 3ATR stop, 5ATR trail",166,36.1,7.6,2.06,0.603,436,45.2,14.25,3.33,1.102,6
+"EP gap>=4%, vol>=3x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",167,46.1,5.19,1.78,0.406,439,51.0,10.19,2.74,0.793,6
+"EP gap>=4%, vol>=3x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",173,50.9,-0.35,0.87,-0.063,483,53.6,0.48,1.17,0.18,3
+"EP gap>=4%, vol>=3x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",173,48.0,-0.28,0.91,-0.007,480,52.3,1.76,1.6,0.497,1
+"EP gap>=4%, vol>=3x","LOD stop, 1/3 at 2R, BE, 20 EMA",172,38.4,0.66,1.19,0.117,476,40.1,2.29,1.63,0.528,5
+"EP gap>=4%, vol>=3x","LOD stop, 50 SMA close",172,30.8,1.49,1.36,0.247,465,34.2,5.49,2.35,0.969,3
+"EP gap>=4%, vol>=3x + neglected","Max profit: 3ATR stop, 5ATR trail",74,32.4,0.8,1.1,0.167,202,41.6,9.48,2.62,0.733,3
+"EP gap>=4%, vol>=3x + neglected","Balanced: 1/3 at 1.5R, BE, 5ATR trail",74,37.8,-0.48,0.93,0.029,203,50.2,6.79,2.24,0.537,3
+"EP gap>=4%, vol>=3x + neglected","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",76,44.7,-1.21,0.58,-0.081,217,53.9,0.07,1.03,0.024,4
+"EP gap>=4%, vol>=3x + neglected","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",76,42.1,-1.05,0.7,0.052,215,52.1,1.18,1.46,0.216,3
+"EP gap>=4%, vol>=3x + neglected","LOD stop, 1/3 at 2R, BE, 20 EMA",75,30.7,-0.46,0.88,0.083,214,38.8,1.51,1.47,0.246,2
+"EP gap>=4%, vol>=3x + neglected","LOD stop, 50 SMA close",75,24.0,0.05,1.01,0.316,212,31.6,4.15,2.12,0.572,3
+"EP gap>=4%, vol>=3x + mkt","Max profit: 3ATR stop, 5ATR trail",130,36.2,6.49,1.9,0.604,299,43.1,13.76,3.29,1.145,5
+"EP gap>=4%, vol>=3x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",131,45.8,4.28,1.63,0.407,301,49.5,9.27,2.62,0.78,5
+"EP gap>=4%, vol>=3x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",135,48.9,-0.72,0.75,-0.104,321,53.0,0.58,1.21,0.135,3
+"EP gap>=4%, vol>=3x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",135,45.9,-0.72,0.78,-0.046,320,52.8,1.98,1.7,0.397,1
+"EP gap>=4%, vol>=3x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",134,35.8,0.16,1.04,0.09,318,39.9,2.48,1.67,0.423,2
+"EP gap>=4%, vol>=3x + mkt","LOD stop, 50 SMA close",134,26.9,1.6,1.37,0.321,314,33.4,5.16,2.26,0.766,3
+"EP gap>=4%, vol>=3x + above 200 SMA","Max profit: 3ATR stop, 5ATR trail",118,40.7,8.67,2.25,0.787,319,44.8,14.25,3.34,1.103,5
+"EP gap>=4%, vol>=3x + above 200 SMA","Balanced: 1/3 at 1.5R, BE, 5ATR trail",119,49.6,5.71,1.88,0.527,322,51.6,9.82,2.71,0.77,5
+"EP gap>=4%, vol>=3x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",125,52.0,-0.33,0.88,-0.044,351,55.8,0.78,1.28,0.197,3
+"EP gap>=4%, vol>=3x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",125,51.2,-0.33,0.89,0.022,348,55.2,2.13,1.73,0.436,3
+"EP gap>=4%, vol>=3x + above 200 SMA","LOD stop, 1/3 at 2R, BE, 20 EMA",124,41.1,0.85,1.24,0.2,346,42.2,2.77,1.74,0.47,4
+"EP gap>=4%, vol>=3x + above 200 SMA","LOD stop, 50 SMA close",124,29.8,2.61,1.64,0.438,337,35.0,6.11,2.45,0.92,5
+"EP gap>=4%, vol>=5x","Max profit: 3ATR stop, 5ATR trail",117,35.0,3.88,1.56,0.372,318,43.1,11.62,2.88,0.905,6
+"EP gap>=4%, vol>=5x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",118,46.6,2.98,1.47,0.274,320,49.7,8.18,2.39,0.642,6
+"EP gap>=4%, vol>=5x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",123,55.3,-0.47,0.82,-0.036,345,54.2,0.5,1.17,0.128,5
+"EP gap>=4%, vol>=5x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",123,52.0,-1.13,0.64,-0.115,343,53.6,1.77,1.59,0.355,4
+"EP gap>=4%, vol>=5x","LOD stop, 1/3 at 2R, BE, 20 EMA",122,38.5,-0.16,0.96,0.019,340,39.7,2.33,1.6,0.387,5
+"EP gap>=4%, vol>=5x","LOD stop, 50 SMA close",122,32.0,0.7,1.16,0.082,336,33.0,4.63,2.04,0.695,4
+"EP gap>=4%, vol>=5x + neglected","Max profit: 3ATR stop, 5ATR trail",53,30.2,-1.1,0.86,0.003,154,42.2,9.07,2.61,0.778,2
+"EP gap>=4%, vol>=5x + neglected","Balanced: 1/3 at 1.5R, BE, 5ATR trail",53,35.8,-2.07,0.72,-0.099,155,50.3,6.2,2.16,0.546,2
+"EP gap>=4%, vol>=5x + neglected","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",55,49.1,-0.96,0.66,-0.039,166,54.8,0.16,1.06,0.042,3
+"EP gap>=4%, vol>=5x + neglected","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",55,45.5,-1.59,0.54,-0.113,164,53.7,1.61,1.6,0.31,2
+"EP gap>=4%, vol>=5x + neglected","LOD stop, 1/3 at 2R, BE, 20 EMA",54,33.3,-0.79,0.8,-0.07,163,39.9,1.93,1.57,0.35,2
+"EP gap>=4%, vol>=5x + neglected","LOD stop, 50 SMA close",54,24.1,-1.55,0.67,-0.258,162,33.3,3.91,2.0,0.625,1
+"EP gap>=4%, vol>=5x + mkt","Max profit: 3ATR stop, 5ATR trail",94,36.2,5.47,1.81,0.501,224,42.0,10.66,2.79,0.883,5
+"EP gap>=4%, vol>=5x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",95,47.4,3.98,1.63,0.369,226,49.1,7.05,2.25,0.594,5
+"EP gap>=4%, vol>=5x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",98,55.1,-0.55,0.8,-0.017,235,54.5,0.7,1.25,0.113,4
+"EP gap>=4%, vol>=5x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",98,51.0,-1.01,0.68,-0.087,235,54.9,2.22,1.77,0.392,4
+"EP gap>=4%, vol>=5x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",97,39.2,0.07,1.02,0.076,234,39.7,2.55,1.65,0.409,4
+"EP gap>=4%, vol>=5x + mkt","LOD stop, 50 SMA close",97,29.9,0.97,1.21,0.167,233,33.0,4.51,2.02,0.651,3
+"EP gap>=4%, vol>=5x + above 200 SMA","Max profit: 3ATR stop, 5ATR trail",86,40.7,7.41,2.12,0.678,243,43.2,11.35,2.87,0.935,5
+"EP gap>=4%, vol>=5x + above 200 SMA","Balanced: 1/3 at 1.5R, BE, 5ATR trail",87,50.6,5.06,1.83,0.476,245,50.6,7.68,2.34,0.647,5
+"EP gap>=4%, vol>=5x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",92,57.6,-0.23,0.91,0.027,263,56.7,0.8,1.29,0.187,4
+"EP gap>=4%, vol>=5x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",92,56.5,-0.67,0.76,-0.035,261,58.2,2.3,1.8,0.465,4
+"EP gap>=4%, vol>=5x + above 200 SMA","LOD stop, 1/3 at 2R, BE, 20 EMA",91,44.0,0.7,1.2,0.169,260,43.1,2.75,1.71,0.488,5
+"EP gap>=4%, vol>=5x + above 200 SMA","LOD stop, 50 SMA close",91,34.1,2.07,1.5,0.275,257,33.9,4.64,2.02,0.768,4
+"EP gap>=8%, vol>=3x","Max profit: 3ATR stop, 5ATR trail",31,32.3,-0.45,0.95,0.124,86,47.7,15.18,3.42,1.182,3
+"EP gap>=8%, vol>=3x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",31,35.5,-1.26,0.85,0.015,88,52.3,9.98,2.64,0.782,3
+"EP gap>=8%, vol>=3x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",31,45.2,-2.15,0.42,-0.333,93,60.2,1.11,1.33,0.358,2
+"EP gap>=8%, vol>=3x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",31,45.2,-2.94,0.29,-0.393,93,59.1,2.41,1.68,0.5,2
+"EP gap>=8%, vol>=3x","LOD stop, 1/3 at 2R, BE, 20 EMA",31,22.6,-2.7,0.45,-0.418,93,43.0,3.21,1.71,0.53,2
+"EP gap>=8%, vol>=3x","LOD stop, 50 SMA close",31,22.6,2.21,1.43,0.016,92,39.1,8.13,2.68,1.134,2
+"EP gap>=8%, vol>=3x + neglected","Max profit: 3ATR stop, 5ATR trail",14,21.4,-6.98,0.25,-0.515,44,50.0,23.63,4.81,1.903,1
+"EP gap>=8%, vol>=3x + neglected","Balanced: 1/3 at 1.5R, BE, 5ATR trail",14,21.4,-6.59,0.3,-0.481,44,54.5,15.26,3.54,1.23,1
+"EP gap>=8%, vol>=3x + neglected","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",14,35.7,-4.34,0.09,-0.532,46,71.7,2.63,2.38,0.517,1
+"EP gap>=8%, vol>=3x + neglected","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",14,35.7,-5.0,0.07,-0.577,46,71.7,5.6,4.0,0.872,1
+"EP gap>=8%, vol>=3x + neglected","LOD stop, 1/3 at 2R, BE, 20 EMA",14,14.3,-4.08,0.32,-0.602,46,45.7,6.05,2.82,0.851,0
+"EP gap>=8%, vol>=3x + neglected","LOD stop, 50 SMA close",14,14.3,-3.32,0.46,-0.619,46,43.5,16.17,5.36,1.977,1
+"EP gap>=8%, vol>=3x + mkt","Max profit: 3ATR stop, 5ATR trail",22,22.7,-1.7,0.82,0.136,61,47.5,10.52,2.82,1.073,2
+"EP gap>=8%, vol>=3x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",22,27.3,-2.76,0.71,0.009,62,53.2,6.54,2.19,0.684,2
+"EP gap>=8%, vol>=3x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",22,45.5,-2.27,0.4,-0.366,64,64.1,1.95,1.71,0.324,1
+"EP gap>=8%, vol>=3x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",22,45.5,-2.73,0.3,-0.411,64,65.6,3.69,2.31,0.55,1
+"EP gap>=8%, vol>=3x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",22,18.2,-2.33,0.52,-0.391,64,42.2,3.41,1.81,0.491,1
+"EP gap>=8%, vol>=3x + mkt","LOD stop, 50 SMA close",22,13.6,1.45,1.26,0.024,63,39.7,5.32,2.19,0.69,1
+"EP gap>=8%, vol>=3x + above 200 SMA","Max profit: 3ATR stop, 5ATR trail",19,31.6,2.02,1.24,0.444,72,45.8,15.11,3.42,1.165,3
+"EP gap>=8%, vol>=3x + above 200 SMA","Balanced: 1/3 at 1.5R, BE, 5ATR trail",19,36.8,0.77,1.09,0.294,74,51.4,9.57,2.58,0.738,3
+"EP gap>=8%, vol>=3x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",19,47.4,-2.03,0.44,-0.295,79,60.8,1.31,1.41,0.333,3
+"EP gap>=8%, vol>=3x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",19,47.4,-3.01,0.29,-0.373,79,60.8,2.63,1.79,0.483,2
+"EP gap>=8%, vol>=3x + above 200 SMA","LOD stop, 1/3 at 2R, BE, 20 EMA",19,21.1,-2.28,0.56,-0.324,79,43.0,3.44,1.78,0.525,1
+"EP gap>=8%, vol>=3x + above 200 SMA","LOD stop, 50 SMA close",19,21.1,4.17,1.8,0.277,78,41.0,8.49,2.78,1.155,2
+"EP gap>=8%, vol>=5x","Max profit: 3ATR stop, 5ATR trail",25,32.0,-3.68,0.55,-0.297,73,46.6,10.43,2.65,1.021,2
+"EP gap>=8%, vol>=5x","Balanced: 1/3 at 1.5R, BE, 5ATR trail",25,36.0,-2.76,0.66,-0.227,74,51.4,6.59,2.08,0.655,3
+"EP gap>=8%, vol>=5x","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",25,44.0,-3.0,0.23,-0.4,79,59.5,0.74,1.2,0.394,2
+"EP gap>=8%, vol>=5x","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",25,44.0,-3.71,0.17,-0.453,79,59.5,1.86,1.47,0.532,2
+"EP gap>=8%, vol>=5x","LOD stop, 1/3 at 2R, BE, 20 EMA",25,20.0,-3.45,0.35,-0.476,79,41.8,2.46,1.5,0.546,1
+"EP gap>=8%, vol>=5x","LOD stop, 50 SMA close",25,20.0,-3.08,0.44,-0.48,78,39.7,5.64,2.08,1.057,1
+"EP gap>=8%, vol>=5x + neglected","Max profit: 3ATR stop, 5ATR trail",13,23.1,-6.1,0.3,-0.476,37,48.6,16.17,3.67,1.702,1
+"EP gap>=8%, vol>=5x + neglected","Balanced: 1/3 at 1.5R, BE, 5ATR trail",13,23.1,-5.68,0.34,-0.44,37,54.1,9.79,2.68,1.064,1
+"EP gap>=8%, vol>=5x + neglected","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",13,38.5,-4.12,0.1,-0.493,39,71.8,2.97,2.37,0.613,1
+"EP gap>=8%, vol>=5x + neglected","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",13,38.5,-4.82,0.07,-0.541,39,74.4,5.98,3.83,0.999,1
+"EP gap>=8%, vol>=5x + neglected","LOD stop, 1/3 at 2R, BE, 20 EMA",13,15.4,-3.84,0.35,-0.568,39,46.2,6.27,2.75,0.992,0
+"EP gap>=8%, vol>=5x + neglected","LOD stop, 50 SMA close",13,15.4,-3.02,0.5,-0.586,39,46.2,12.66,4.23,1.879,1
+"EP gap>=8%, vol>=5x + mkt","Max profit: 3ATR stop, 5ATR trail",17,23.5,-5.73,0.35,-0.395,51,45.1,9.63,2.61,1.077,1
+"EP gap>=8%, vol>=5x + mkt","Balanced: 1/3 at 1.5R, BE, 5ATR trail",17,29.4,-4.99,0.42,-0.321,52,51.9,5.32,1.94,0.641,2
+"EP gap>=8%, vol>=5x + mkt","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",17,47.1,-3.08,0.2,-0.433,54,63.0,1.5,1.51,0.333,1
+"EP gap>=8%, vol>=5x + mkt","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",17,47.1,-3.45,0.15,-0.47,54,64.8,2.94,1.98,0.554,1
+"EP gap>=8%, vol>=5x + mkt","LOD stop, 1/3 at 2R, BE, 20 EMA",17,17.6,-2.82,0.45,-0.421,54,38.9,2.13,1.46,0.441,0
+"EP gap>=8%, vol>=5x + mkt","LOD stop, 50 SMA close",17,11.8,-4.31,0.3,-0.548,53,39.6,4.83,2.01,0.755,0
+"EP gap>=8%, vol>=5x + above 200 SMA","Max profit: 3ATR stop, 5ATR trail",16,31.2,-3.49,0.58,-0.207,62,43.5,8.7,2.37,0.914,3
+"EP gap>=8%, vol>=5x + above 200 SMA","Balanced: 1/3 at 1.5R, BE, 5ATR trail",16,37.5,-2.74,0.66,-0.13,63,49.2,4.99,1.82,0.542,3
+"EP gap>=8%, vol>=5x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 3 days, BE, 10 EMA",16,43.8,-3.36,0.16,-0.438,68,61.8,0.93,1.27,0.371,2
+"EP gap>=8%, vol>=5x + above 200 SMA","Qullamaggie: LOD stop, 1/3 after 5 days, BE, 20 EMA",16,43.8,-4.28,0.1,-0.508,68,63.2,2.0,1.57,0.515,2
+"EP gap>=8%, vol>=5x + above 200 SMA","LOD stop, 1/3 at 2R, BE, 20 EMA",16,18.8,-3.28,0.43,-0.425,68,42.6,2.52,1.54,0.533,2
+"EP gap>=8%, vol>=5x + above 200 SMA","LOD stop, 50 SMA close",16,18.8,-2.29,0.59,-0.394,67,40.3,5.18,2.02,0.982,1
