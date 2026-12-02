@@ -15,6 +15,7 @@
     // id, title, keyboard shortcut (Alt+key), how it is drawn, icon
     ["cursor", "Select and move drawings", "", "none", '<path d="M6 3l12 9-5.2 1.1L15.5 20l-2.4 1-2.7-6.8L6 18z"/>'],
     ["trend", "Trend line", "T", "two", '<path d="M4 19L20 5"/><circle cx="4" cy="19" r="1.7"/><circle cx="20" cy="5" r="1.7"/>'],
+    ["infoline", "Info line: price change, %, bars, days and angle", "I", "two", '<path d="M3 20L13 10"/><circle cx="3" cy="20" r="1.6"/><circle cx="13" cy="10" r="1.6"/><rect x="13" y="3" width="8" height="6" rx="1"/>'],
     ["ray", "Ray", "", "two", '<path d="M5 19L22 3"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="12.4" r="1.7"/>'],
     ["extended", "Extended line", "", "two", '<path d="M2 21L22 3"/><circle cx="8.5" cy="15" r="1.7"/><circle cx="15.5" cy="9" r="1.7"/>'],
     ["hline", "Horizontal line", "H", "one", '<path d="M2 12h20"/><circle cx="12" cy="12" r="1.7"/>'],
@@ -24,7 +25,7 @@
     ["arrowUp", "Arrow mark up", "", "one", '<path d="M12 4l6 7h-3.6v8H9.6v-8H6z"/>'],
     ["arrowDown", "Arrow mark down", "", "one", '<path d="M12 20l6-7h-3.6V5H9.6v8H6z"/>'],
     ["rect", "Rectangle", "R", "two", '<rect x="4" y="6" width="16" height="12" rx="1"/>'],
-    ["ellipse", "Ellipse", "E", "two", '<ellipse cx="12" cy="12" rx="9" ry="6"/>'],
+    ["ellipse", "Ellipse (drag the axis, then move to set the width and click)", "E", "channel", '<ellipse cx="12" cy="12" rx="9.5" ry="5" transform="rotate(-25 12 12)"/>'],
     ["channel", "Parallel channel", "C", "channel", '<path d="M3 15L15 3M9 21L21 9"/>'],
     ["fib", "Fibonacci retracement", "F", "two", '<path d="M3 4h18M3 9h18M3 13.5h18M3 20h18"/>'],
     ["path", "Path (click each point, double-click to finish)", "P", "path", '<path d="M3 18l5-8 5 5 8-11"/><circle cx="3" cy="18" r="1.4"/><circle cx="21" cy="4" r="1.4"/>'],
@@ -72,6 +73,7 @@
         return { d: dates[b], f: Math.round((idx - b) * 1000) / 1000, p: Math.round(p * 100) / 100 };
       },
       idxAt: (x) => g.start + x / g.step - 0.5,
+      dates,
     };
   }
 
@@ -90,6 +92,43 @@
 
   // screen points of a drawing
   function screenPts(it, cv) { return it.pts.map((a) => [cv.x(a), cv.y(a)]); }
+
+  // a tilted ellipse from its axis ends a, b and a width point c (screen coordinates);
+  // older two-point ellipses are the box between a and b
+  function ellipseGeom(P) {
+    const [a, b] = P;
+    if (P.length < 3) return { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, rx: Math.abs(a[0] - b[0]) / 2, ry: Math.abs(a[1] - b[1]) / 2, ang: 0 };
+    const c = P[2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    return { cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, rx: L / 2, ry: Math.abs(dx * (c[1] - a[1]) - dy * (c[0] - a[0])) / L, ang: Math.atan2(dy, dx) };
+  }
+  // the axis ends and the two width points
+  function ellipseHandles(E) {
+    const ca = Math.cos(E.ang), sa = Math.sin(E.ang);
+    return [[E.cx - ca * E.rx, E.cy - sa * E.rx], [E.cx + ca * E.rx, E.cy + sa * E.rx],
+            [E.cx - sa * E.ry, E.cy + ca * E.ry], [E.cx + sa * E.ry, E.cy - ca * E.ry]];
+  }
+  // the info line's box: price change, % change, bars, days and the line's angle on screen
+  function drawInfoBox(ctx, g, cv, it, a, b, col) {
+    const A = it.pts[0], B = it.pts[1];
+    const i1 = cv.idxOf(A), i2 = cv.idxOf(B), bars = Math.round(i2 - i1);
+    const dates = cv.dates || [];
+    const k1 = Math.round(i1), k2 = Math.round(i2);
+    const days = k1 >= 0 && k2 >= 0 && k1 < dates.length && k2 < dates.length ? Math.round((new Date(dates[k2]) - new Date(dates[k1])) / 864e5) : Math.round(bars * 7 / 5);
+    const dP = B.p - A.p, pct = A.p ? (dP / A.p) * 100 : 0;
+    const ang = Math.round(Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180 / Math.PI);
+    const lines = [`${dP >= 0 ? "+" : ""}${fmtP(dP)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`, `${bars} bars, ${days}d`, `Angle ${ang}°`];
+    ctx.save();
+    ctx.font = `500 11.5px ${css("--body")}`; ctx.textBaseline = "middle";
+    const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 14, h = lines.length * 15 + 8;
+    let bx = b[0] + 10, by = b[1] + (b[1] >= a[1] ? 8 : -h - 8);
+    if (bx + w > g.plotW - 2) bx = b[0] - w - 10;
+    bx = Math.max(2, Math.min(g.plotW - w - 2, bx)); by = Math.max(2, Math.min(g.priceH - h - 2, by));
+    ctx.globalAlpha = 0.95; ctx.fillStyle = css("--surface"); ctx.fillRect(bx, by, w, h);
+    ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = col; ctx.strokeRect(bx + 0.5, by + 0.5, w - 1, h - 1);
+    ctx.fillStyle = css("--ink");
+    lines.forEach((l, n) => { ctx.fillStyle = n === 0 ? (dP >= 0 ? css("--up") : css("--down")) : css("--ink"); ctx.fillText(l, bx + 7, by + 11 + n * 15); });
+    ctx.restore();
+  }
 
   // ---------- drawing one item ----------
   function drawItem(ctx, g, cv, it, selected, ghost) {
@@ -128,9 +167,24 @@
       ctx.globalAlpha = 0.12; ctx.fillRect(x, y, W, H); ctx.globalAlpha = ghost ? 0.85 : 1;
       ctx.strokeRect(x, y, W, H);
     } else if (t === "ellipse") {
-      const [a, b] = P, cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, rx = Math.abs(a[0] - b[0]) / 2, ry = Math.abs(a[1] - b[1]) / 2;
-      ctx.beginPath(); ctx.ellipse(cx, cy, Math.max(rx, 0.5), Math.max(ry, 0.5), 0, 0, Math.PI * 2);
-      ctx.globalAlpha = 0.12; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1; ctx.stroke();
+      if (ghost && P.length === 2 && !it.stage) {
+        // step 1: the axis as a line with its ends and middle marked
+        seg(P[0][0], P[0][1], P[1][0], P[1][1]);
+        ctx.lineWidth = 1.5; ctx.fillStyle = css("--surface"); ctx.strokeStyle = css("--focus") || col;
+        for (const [hx, hy] of [P[0], P[1], [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2]]) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      } else {
+        const E = ellipseGeom(P);
+        ctx.beginPath(); ctx.ellipse(E.cx, E.cy, Math.max(E.rx, 0.5), Math.max(E.ry, 0.5), E.ang, 0, Math.PI * 2);
+        ctx.globalAlpha = 0.15; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1; ctx.stroke();
+        if (ghost && P.length === 3) {          // step 2: show the four handles while sizing
+          ctx.lineWidth = 1.5; ctx.fillStyle = css("--surface"); ctx.strokeStyle = css("--focus") || col;
+          for (const [hx, hy] of ellipseHandles(E)) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        }
+      }
+    } else if (t === "infoline") {
+      const [a, b] = P;
+      seg(a[0], a[1], b[0], b[1]);
+      drawInfoBox(ctx, g, cv, it, a, b, col);
     } else if (t === "channel") {
       const [a, b] = P, c = P[2] || P[1], dy = c[1] - b[1] - (c[0] - b[0]) * ((b[1] - a[1]) / ((b[0] - a[0]) || 1));
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0], b[1] + dy); ctx.lineTo(a[0], a[1] + dy); ctx.closePath();
@@ -177,6 +231,7 @@
   }
   // where the drag handles sit
   function handlePts(it, P, g) {
+    if (it.type === "ellipse" && P.length === 3) return ellipseHandles(ellipseGeom(P));
     if (it.type === "hline") return [[Math.min(g.plotW - 24, Math.max(24, P[0][0])), P[0][1]]];
     if (it.type === "vline") return [[P[0][0], Math.min(g.priceH - 20, Math.max(20, P[0][1]))]];
     if (it.type === "brush" || it.type === "text" || it.type === "arrowUp" || it.type === "arrowDown") return it.type === "brush" ? [] : [P[0]];
@@ -268,10 +323,11 @@
       return x >= x0 && x <= x1 && y >= y0 && y <= y1;
     }
     if (t === "ellipse") {
-      const cx = (P[0][0] + P[1][0]) / 2, cy = (P[0][1] + P[1][1]) / 2;
-      const rx = Math.abs(P[0][0] - P[1][0]) / 2 + TOL, ry = Math.abs(P[0][1] - P[1][1]) / 2 + TOL;
-      return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+      const E = ellipseGeom(P), dx = x - E.cx, dy = y - E.cy;
+      const u = dx * Math.cos(E.ang) + dy * Math.sin(E.ang), v = -dx * Math.sin(E.ang) + dy * Math.cos(E.ang);
+      return (u / (E.rx + TOL)) ** 2 + (v / (E.ry + TOL)) ** 2 <= 1;
     }
+    if (t === "infoline") return distSeg(x, y, P[0][0], P[0][1], P[1][0], P[1][1]) < TOL;
     if (t === "channel") {
       const [a, b] = P, c = P[2] || P[1], dy = c[1] - b[1] - (c[0] - b[0]) * ((b[1] - a[1]) / ((b[0] - a[0]) || 1));
       if (distSeg(x, y, a[0], a[1], b[0], b[1]) < TOL || distSeg(x, y, a[0], a[1] + dy, b[0], b[1] + dy) < TOL) return true;
@@ -399,7 +455,7 @@
         else { this.temp.pts[this.temp.pts.length - 1] = pt; this.temp.pts.push({ ...pt }); }
         this.redraw(); return true;
       }
-      if (kind === "channel" && this.temp && this.temp.stage === 2) { this.temp.pts[2] = pt; this.finish(); return true; }
+      if (kind === "channel" && this.temp && this.temp.stage === 2) { this.temp.pts[2] = this.tool === "ellipse" ? this.pointAt(x, y, false) : pt; this.finish(); return true; }
       // two-point tools: drag from the first point to the second, or click twice
       if (this.temp) { this.temp.pts[1] = pt; this.afterSecond(); return true; }
       this.temp = { type: this.tool, pts: [pt, { ...pt }] }; this.press = { x, y, moved: false };
@@ -413,9 +469,20 @@
         const it = this.drag.item, cv = this.conv();
         if (this.drag.kind === "handle") {
           const keepX = it.type === "hline", keepY = it.type === "vline";
-          const pt = this.pointAt(x, y, it.type !== "brush");
-          const old = it.pts[this.drag.h];
-          it.pts[this.drag.h] = { d: keepX ? old.d : pt.d, f: keepX ? old.f : pt.f, p: keepY ? old.p : pt.p };
+          if (it.type === "ellipse" && it.pts.length === 3) {
+            if (this.drag.h >= 2) it.pts[2] = this.pointAt(x, y, false);       // a width handle
+            else {                                                             // an axis end: keep the width
+              const ry = ellipseGeom(screenPts(it, cv)).ry;
+              it.pts[this.drag.h] = this.pointAt(x, y);
+              const E = ellipseGeom(screenPts(it, cv));
+              const wx = E.cx - Math.sin(E.ang) * ry, wy = E.cy + Math.cos(E.ang) * ry;
+              it.pts[2] = cv.anchor(cv.idxAt(wx), g.priceAt(wy));
+            }
+          } else {
+            const pt = this.pointAt(x, y, it.type !== "brush");
+            const old = it.pts[this.drag.h];
+            it.pts[this.drag.h] = { d: keepX ? old.d : pt.d, f: keepX ? old.f : pt.f, p: keepY ? old.p : pt.p };
+          }
         } else {
           const dx = x - this.drag.x, dy = y - this.drag.y;
           if (Math.abs(dx) + Math.abs(dy) > 2) this.drag.moved = true;
@@ -430,7 +497,7 @@
           if (!pressed) return true;
           const last = t.pts[t.pts.length - 1], cv = this.conv();
           if (Math.hypot(cv.x(last) - x, cv.y(last) - y) > 2) t.pts.push(this.pointAt(x, y, false));
-        } else if (t.stage === 2) t.pts[2] = this.pointAt(x, y);
+        } else if (t.stage === 2) t.pts[2] = this.pointAt(x, y, t.type !== "ellipse");   // the ellipse width is free, not snapped to a bar
         else {
           t.pts[t.pts.length - 1] = this.pointAt(x, y);
           if (this.press && pressed && Math.hypot(x - this.press.x, y - this.press.y) > 4) this.press.moved = true;
@@ -467,7 +534,7 @@
     }
     afterSecond() {
       const t = this.temp;
-      if (t.type === "channel" && !t.stage) { t.stage = 2; t.pts[2] = { ...t.pts[1] }; this.redraw(); return; }
+      if (KIND[t.type] === "channel" && !t.stage) { t.stage = 2; t.pts[2] = { ...t.pts[1] }; this.redraw(); return; }
       this.finish();
     }
     finish() {
@@ -475,7 +542,7 @@
       if (!t) return;
       if (t.type === "ruler") { this.ruler = t; if (!t.quick && !this.keep) this.setTool("cursor"); else this.redraw(); return; }
       const cv = this.conv(), [a, b] = t.pts;
-      if (KIND[t.type] === "two" && Math.hypot(cv.x(a) - cv.x(b), cv.y(a) - cv.y(b)) < 3) { this.redraw(); return; }  // nothing drawn
+      if ((KIND[t.type] === "two" || t.type === "ellipse") && Math.hypot(cv.x(a) - cv.x(b), cv.y(a) - cv.y(b)) < 3) { this.redraw(); return; }  // nothing drawn
       this.commit(t);
     }
     finishPath() {
@@ -660,7 +727,7 @@
           ? (this.items.length ? `${this.items.length} drawing${this.items.length > 1 ? "s" : ""} on this stock, saved in this browser` : "")
           : this.tool === "path" ? "Path: click each point, double-click or Enter to finish"
           : this.tool === "ruler" ? "Ruler: drag from one point to another (Shift + drag works any time)"
-          : `${TITLE[this.tool]}: ${KIND[this.tool] === "one" ? "click on the chart" : KIND[this.tool] === "text" ? "click where the text goes" : KIND[this.tool] === "channel" ? "drag the first line, then click to set the width" : "drag, or click two points"}. Esc to cancel.`;
+          : `${TITLE[this.tool]}: ${KIND[this.tool] === "one" ? "click on the chart" : KIND[this.tool] === "text" ? "click where the text goes" : this.tool === "ellipse" ? "drag the axis, then move the mouse to set the width and click" : KIND[this.tool] === "channel" ? "drag the first line, then click to set the width" : "drag, or click two points"}. Esc to cancel.`;
       }
     }
   }
