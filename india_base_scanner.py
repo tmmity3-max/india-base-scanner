@@ -689,6 +689,11 @@ class ScanConfig:
     atr_ext_ma: int = 50
     atr_signal_days: int = 5              # the signal fired in the last N sessions
 
+    # --- Golden Cross (50 EMA crosses above the 200 EMA) ---
+    gc_fast: int = 50
+    gc_slow: int = 200
+    gc_days: int = 20                     # the cross came in the last N sessions
+
     # --- Shared ---
     breakout_window: int = 5              # bars in which a breakout counts as "recent"
     surge_volume: float = 1.5             # today's vol / 50-day avg = "volume surge"
@@ -1597,6 +1602,34 @@ def find_atr_entry(df: pd.DataFrame, cfg: ScanConfig, bench: Optional[pd.Series]
     return out
 
 
+def find_golden_cross(df: pd.DataFrame, cfg: ScanConfig) -> dict:
+    """Golden Cross: the ``gc_fast`` (50) EMA crossed above the ``gc_slow`` (200)
+    EMA in the last ``gc_days`` sessions, is still above it, and the close is
+    above the slow EMA. Chartink's "Golden Cross over for Swing Trading" scan
+    lists every stock with EMA 50 > EMA 200; this keeps only fresh crosses.
+    """
+    out = {"golden_cross": False, "gc_date": "", "gc_days_ago": np.nan, "gc_ema50": np.nan,
+           "gc_ema200": np.nan, "gc_spread": np.nan, "gc_pct_from_ema50": np.nan, "gc_above_ema50": False}
+    n = len(df)
+    if n < cfg.gc_slow + cfg.gc_days + 2:
+        return out
+    c = df["Close"]
+    fast = c.ewm(span=cfg.gc_fast, adjust=False).mean()
+    slow = c.ewm(span=cfg.gc_slow, adjust=False).mean()
+    above = (fast > slow).to_numpy(bool)
+    cross = above & ~np.r_[True, above[:-1]]
+    cross[:cfg.gc_slow] = False                  # the slow EMA needs its full length first
+    out.update(gc_ema50=_r2(fast.iloc[-1]), gc_ema200=_r2(slow.iloc[-1]),
+               gc_spread=_r2((fast.iloc[-1] / slow.iloc[-1] - 1) * 100),
+               gc_pct_from_ema50=_r2((c.iloc[-1] / fast.iloc[-1] - 1) * 100),
+               gc_above_ema50=bool(c.iloc[-1] > fast.iloc[-1]))
+    last = np.flatnonzero(cross[n - cfg.gc_days:])
+    if len(last) and above[-1] and c.iloc[-1] > slow.iloc[-1]:
+        d = n - cfg.gc_days + int(last[-1])
+        out.update(golden_cross=True, gc_date=df.index[d].strftime("%Y-%m-%d"), gc_days_ago=n - 1 - d)
+    return out
+
+
 def _r2(x) -> float:
     return round(float(x), 2) if x == x and x is not None and np.isfinite(x) else np.nan
 
@@ -1697,6 +1730,9 @@ def analyze_stock(df: pd.DataFrame, cfg: ScanConfig,
 
     # --- ATR Entry ---
     m.update(find_atr_entry(df, cfg, bench))
+
+    # --- Golden Cross ---
+    m.update(find_golden_cross(df, cfg))
     return m
 
 
@@ -1736,6 +1772,9 @@ SCREEN_COLUMNS = {
     "ATR Entry": ["symbol", "industry", "close", "rs_rating", "atr_signal_date", "atr_days_ago",
                   "atr_line", "atr_pct_from_line", "atr_in_zone", "atr_ext", "vol_ratio",
                   "rs_line_new_high", "turnover_cr", "pct_from_52w_high", "pct_above_52w_low"],
+    "Golden Cross": ["symbol", "industry", "close", "rs_rating", "gc_date", "gc_days_ago",
+                     "gc_ema50", "gc_ema200", "gc_spread", "gc_pct_from_ema50", "gc_above_ema50",
+                     "vol_ratio", "rs_line_new_high", "turnover_cr", "pct_from_52w_high", "pct_above_52w_low"],
     "IPO Base": ["symbol", "industry", "close", "listed_days", "ipo_high",
                  "ipo_pct_from_high", "ipo_base_days", "ipo_depth", "vol_ratio",
                  "turnover_cr", "pct_from_52w_high", "pct_above_52w_low"],
@@ -1789,15 +1828,18 @@ def apply_screens(metrics: pd.DataFrame, cfg: ScanConfig) -> Dict[str, pd.DataFr
         "Ichimoku": liquid & m["ichimoku"],
         "50 EMA Pullback": liquid & m["pullback"] & (m["rs_rating"].fillna(0) >= cfg.pb_min_rs),
         "ATR Entry": liquid & m["atr_entry"],
+        "Golden Cross": liquid & m["golden_cross"],
     }
     sort_by = {"Trend Template": "rs_rating", "VCP": "rs_rating", "Blue Sky": "rs_rating",
                "Episodic Pivot": ["ep_days_ago", "ep_rvol"], "IPO Base": "ipo_base_days",
                "Murphy": "murphy_days_ago", "Base Breakout": "base_pct_from_pivot",
                "Ichimoku": "ich_days_ago", "50 EMA Pullback": "rs_rating",
-               "ATR Entry": ["atr_days_ago", "rs_rating"]}
+               "ATR Entry": ["atr_days_ago", "rs_rating"],
+               "Golden Cross": ["gc_days_ago", "rs_rating"]}
     ascending = {"Murphy": True, "Ichimoku": True,   # newest signals first
                  "Episodic Pivot": [True, False],
-                 "ATR Entry": [True, False]}       # newest signal first, then strongest RS   # newest first, then heaviest volume
+                 "ATR Entry": [True, False],
+                 "Golden Cross": [True, False]}       # newest signal first, then strongest RS   # newest first, then heaviest volume
     out = {}
     for name, mask in masks.items():
         cols = [c for c in SCREEN_COLUMNS[name] if c in m.columns]

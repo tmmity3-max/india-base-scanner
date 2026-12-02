@@ -4,7 +4,7 @@
 See today's setups on the website, or run your own scan in Google Colab. No installation, no account, no paid data.
 
 ### 🌐 Live site: **[india-base-scanner-web.vercel.app](https://india-base-scanner-web.vercel.app)**
-Updated automatically after every market close: VCP, Blue Sky, Murphy trend-following, Base Breakout, Ichimoku cloud breakout, Episodic Pivot, IPO Base and Trend Template screens, zoomable charts with an RS line, fundamentals, and a NIFTY 50 / Next 50 / Midcap 150 / Smallcap 250 heatmap.
+Updated automatically after every market close: VCP, Blue Sky, Murphy trend-following, Base Breakout, Ichimoku cloud breakout, Episodic Pivot, Golden Cross, IPO Base and Trend Template screens, zoomable charts with an RS line, fundamentals, and a NIFTY 50 / Next 50 / Midcap 150 / Smallcap 250 heatmap.
 
 [![Website](https://img.shields.io/badge/website-live-E39B2D)](https://india-base-scanner-web.vercel.app)
 [![Daily scan](https://github.com/tmmity3-max/india-base-scanner/actions/workflows/daily-scan.yml/badge.svg)](https://github.com/tmmity3-max/india-base-scanner/actions/workflows/daily-scan.yml)
@@ -26,6 +26,7 @@ Updated automatically after every market close: VCP, Blue Sky, Murphy trend-foll
 | **Ichimoku** | Adaptive Ichimoku: a scored Tenkan/Kijun cross, a cloud breakout on volume, or a cloud retest in the last 5 sessions, with an entry, stop and targets |
 | **Episodic Pivot** | Pradeep Bonde style: a **gap up or well above-average move on 3×+ volume** (earnings or other news) in the last month, still above that day's low |
 | **ATR Entry** | First close **2 ATR above the 70-day SMA** with +DI > −DI, RS line above its average and not over-extended (the green circle of the RS Line + Buy Signals indicator) |
+| **Golden Cross** | **50 EMA crossed above the 200 EMA** in the last 20 sessions, still above it, price over the 200 EMA. Fresh crosses only, newest first |
 | **IPO Base** | Recent listings basing just under their post-listing high |
 | **Murphy** | John Murphy's positional trend-following: above a rising 40-week SMA, then a fresh 10/50 crossover, 4-week-rule breakout, or crossover + 2-week breakout |
 

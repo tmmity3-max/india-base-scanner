@@ -19,10 +19,11 @@
     "50 EMA Pullback": "Leaders resting on their 50-day EMA: RS 80 or more, in an uptrend, ran at least 8% above the EMA in the last 40 sessions and now back within 3% of it. Strongest RS first.",
     "Episodic Pivot": "Pradeep Bonde's EP: in the last month the stock gapped up or made a well above-average move on at least 3× its usual volume (earnings or other news), and is still above that day's low. Newest first, heaviest volume first.",
     "ATR Entry": "The green circle of the RS Line + Buy Signals indicator: the first close at least 2 ATR above the 70-day SMA, with +DI above −DI, the RS line above its 50-day average and no more than 7 ATR above the 50-day SMA. Signals in the last 5 sessions, newest first.",
+    "Golden Cross": "The 50-day EMA crossed above the 200-day EMA in the last 20 sessions and is still above it, with the price over the 200 EMA. Fresh crosses only, newest first.",
     "IPO Base": "Recent listings basing just under their post-listing high.",
     "Trend Template": "Every liquid stock in a Stage-2 uptrend with RS 70 or more. The pool the VCP screen draws from.",
   };
-  const ORDER = ["VCP", "Blue Sky", "Murphy", "Base Breakout", "50 EMA Pullback", "Ichimoku", "Episodic Pivot", "ATR Entry", "IPO Base", "Trend Template"];
+  const ORDER = ["VCP", "Blue Sky", "Murphy", "Base Breakout", "50 EMA Pullback", "Ichimoku", "Episodic Pivot", "ATR Entry", "Golden Cross", "IPO Base", "Trend Template"];
   window.IBS_SCREEN_NAMES = ORDER;          // the alerts form lists these
 
   // Stages: each screen splits into a few groups. `of` names a row's stage,
@@ -63,6 +64,11 @@
     "ATR Entry": {
       of: (r) => (r.atr_days_ago === 0 ? "Signal today" : r.atr_days_ago <= 2 ? "1–2 sessions ago" : "3–5 sessions ago"),
       list: [["Signal today", "first close above the entry line"], ["1–2 sessions ago", "still close to the entry"], ["3–5 sessions ago", "check how far it has moved"]],
+    },
+    "Golden Cross": {
+      of: (r) => (r.gc_days_ago <= 4 ? "Crossed this week" : r.gc_days_ago <= 9 ? "Last week" : "2–4 weeks ago"),
+      list: [["Crossed this week", "50 EMA crossed the 200 EMA in the last 5 sessions"], ["Last week", "crossed 5–9 sessions ago"],
+             ["2–4 weeks ago", "crossed 10–19 sessions ago, still above"]],
     },
     "IPO Base": {
       of: (r) => (r.ipo_pct_from_high >= 0 ? "Above the listing high" : "Under the listing high"),
@@ -125,6 +131,9 @@
     ep_neglected: ["Neglected before", "bool"],
     atr_signal_date: ["Signal date", "txt"], atr_days_ago: ["Days ago", "int"], atr_line: ["Entry line ₹", "num"],
     atr_pct_from_line: ["From line %", "signed"], atr_in_zone: ["Above line now", "bool"], atr_ext: ["ATRs over 50 SMA", "num"],
+    gc_date: ["Cross date", "txt"], gc_days_ago: ["Days ago", "int"], gc_ema50: ["50 EMA ₹", "num"],
+    gc_ema200: ["200 EMA ₹", "num"], gc_spread: ["50 over 200 %", "signed"], gc_pct_from_ema50: ["From 50 EMA %", "signed"],
+    gc_above_ema50: ["Above 50 EMA", "bool"],
     listed_days: ["Days listed", "int"], ipo_high: ["Listing high ₹", "num"],
     ipo_pct_from_high: ["From high %", "signed"], ipo_base_days: ["Base days", "int"],
     ipo_depth: ["Base depth %", "pct"],
@@ -1873,6 +1882,7 @@
       case "Episodic Pivot": return r.ep_date ? `${r.ep_type} ${r.ep_days_ago === 0 ? "today" : r.ep_days_ago + "d ago"}: ${signed(r.ep_chg)}% on ${r.ep_rvol}× volume` +
         `${r.ep_catalyst ? ", " + r.ep_catalyst : ""}${r.ep_neglected ? ", was neglected" : ""}, EP low ₹${nf2.format(r.ep_low)}` : "";
       case "ATR Entry": return r.atr_signal_date ? `Signal ${r.atr_days_ago === 0 ? "today" : r.atr_days_ago + "d ago"}, entry line ₹${nf2.format(r.atr_line)} (${signed(r.atr_pct_from_line)}%), ${r.atr_ext} ATR over 50 SMA` : "";
+      case "Golden Cross": return r.gc_date ? `50/200 EMA cross ${r.gc_days_ago === 0 ? "today" : r.gc_days_ago + "d ago"}, 50 EMA ₹${nf2.format(r.gc_ema50)} (price ${signed(r.gc_pct_from_ema50)}%), 200 EMA ₹${nf2.format(r.gc_ema200)}` : "";
       case "IPO Base": return r.ipo_high != null ? `Listing high ₹${nf2.format(r.ipo_high)} (${signed(r.ipo_pct_from_high)}%)` : "";
       default: return "";
     }

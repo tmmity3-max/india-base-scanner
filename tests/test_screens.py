@@ -323,7 +323,8 @@ def test_indicators_in_range():
 def test_full_scan_and_excel(tmp_path=None):
     data = {"VCPCO": vcp_stock(), "SKYCO": bluesky_stock(), "EPCO": ep_stock(), "ATRCO": atr_entry_stock(),
             "IPOCO": ipo_stock(), "DOWNCO": downtrend_stock(), "MURCO": murphy_stock(),
-            "BASECO": base_breakout_stock(), "ICHCO": ichimoku_stock(), "PULLCO": pullback_stock()}
+            "BASECO": base_breakout_stock(), "ICHCO": ichimoku_stock(), "PULLCO": pullback_stock(),
+            "GCCO": golden_cross_stock(3)}
     cfg = ibs.ScanConfig(min_rs=0, min_turnover_cr=0, base_min_rs=0, pb_min_rs=0)
     res = ibs.scan(data, cfg)
     s = res.screens
@@ -340,6 +341,8 @@ def test_full_scan_and_excel(tmp_path=None):
     assert "PULLCO" in set(s["50 EMA Pullback"]["symbol"])
     assert "DOWNCO" not in set(s["50 EMA Pullback"]["symbol"])
     assert "DOWNCO" not in set(s["Trend Template"]["symbol"])
+    assert "GCCO" in set(s["Golden Cross"]["symbol"])
+    assert "DOWNCO" not in set(s["Golden Cross"]["symbol"])
     path = os.path.join(str(tmp_path or "."), "test_results.xlsx")
     res.to_excel(path)
     assert os.path.exists(path)
@@ -394,6 +397,29 @@ def test_atr_entry():
     # RS filter: the stock rose 6% while the index rose 20% over those days -> RS below its average
     bench = pd.Series(np.r_[np.full(len(df) - 6, 100.0), np.linspace(104, 125, 6)], index=df.index)
     assert not ibs.find_atr_entry(df, ibs.ScanConfig(), bench)["atr_entry"]
+
+
+
+def golden_cross_stock(after=5):
+    """A year sliding from 150 to 100, then a steady climb; cut ``after`` bars past the 50/200 EMA cross."""
+    df = make_series([(0, 150), (260, 100), (200, 170)], noise=0.003, seed=7)
+    c = df["Close"]
+    above = (c.ewm(span=50, adjust=False).mean() > c.ewm(span=200, adjust=False).mean()).to_numpy()
+    k = next(i for i in range(260, len(df)) if above[i] and not above[i - 1])
+    return df.iloc[: k + 1 + after]
+
+
+def test_golden_cross():
+    cfg = ibs.ScanConfig()
+    m = ibs.find_golden_cross(golden_cross_stock(5), cfg)
+    assert m["golden_cross"] and m["gc_days_ago"] == 5 and m["gc_spread"] > 0, m
+    assert m["gc_above_ema50"] and m["gc_date"]
+    # 30 sessions after the cross it is outside the 20-session window
+    assert not ibs.find_golden_cross(golden_cross_stock(30), cfg)["golden_cross"]
+    # a stock that only falls never crosses up
+    assert not ibs.find_golden_cross(make_series([(0, 150), (400, 90)], seed=3), cfg)["golden_cross"]
+    # too short for a 200 EMA
+    assert not ibs.find_golden_cross(make_series([(0, 100), (150, 130)], seed=3), cfg)["golden_cross"]
 
 
 if __name__ == "__main__":
