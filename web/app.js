@@ -245,7 +245,18 @@
         rslead[i] = rshi[i] && c.c[i] < pmx;       // RS leads price: RS at a high, price isn't yet
       }
     }
-    Object.assign(c, { rsv, rsma, rshi, rslead, rsName: BENCH.name });
+    // RS score, as in the Pine dashboard: weighted 12-month return (latest quarter
+    // counts double) of the stock minus that of the index, on the last bar
+    const benchAt = (i) => (i >= 0 && rsv[i] ? (c.c[i] / rsv[i]) * 100 : null);
+    const stockAt = (i) => (i >= 0 ? c.c[i] : null);
+    const wPerf = (get, i) => {
+      const a = get(i), q = [63, 126, 189, 252].map((k) => get(i - k));
+      if (a == null || q.some((v) => !v)) return null;
+      return (2 * (a / q[0] - 1) + (a / q[1] - 1) + (a / q[2] - 1) + (a / q[3] - 1)) / 5 * 100;
+    };
+    const sp = wPerf(stockAt, n - 1), bp = wPerf(benchAt, n - 1);
+    const rsScore = sp != null && bp != null ? sp - bp : null;
+    Object.assign(c, { rsv, rsma, rshi, rslead, rsName: BENCH.name, rsScore });
     return c;
   }
 
@@ -874,9 +885,36 @@
         ctx.fillStyle = c.c[i] >= c.o[i] ? up : down;
         ctx.fillRect(X(i) - bw / 2, vTop + volH - h, bw, h);
       }
+      ctx.globalAlpha = 1;
+      // like the TradingView volume pane: 30-day average line, HVY (highest volume in
+      // a year, 252 bars) and HVQ (highest in a quarter, 63 bars) above those bars
+      const VX = volExtras(c);
+      const VY = (v) => vTop + volH - (v / (vMax || 1)) * volH;
+      line(VX.ma, "#FF9800", VY, mini ? 1 : 1.3);
+      if (!mini) {
+        ctx.font = `600 9px ${css("--body")}`; ctx.textBaseline = "bottom";
+        let nextFreeX = -1e9;
+        for (let i = i0; i <= i1; i++) {
+          const f = VX.hv[i];
+          if (!f || (f === 1 && step < 3)) continue;
+          const tag = f === 2 ? "HVY" : "HVQ", tw = ctx.measureText(tag).width, x = X(i) - tw / 2;
+          if (x < nextFreeX) continue;                      // keep tags from overlapping when zoomed out
+          ctx.fillStyle = f === 2 ? "#26C6DA" : ink3;
+          ctx.fillText(tag, x, Math.max(vTop + 10, VY(c.v[i]) - 2));
+          nextFreeX = x + tw + 3;
+        }
+        ctx.font = `${mini ? 10 : 11}px ${css("--body")}`; ctx.textBaseline = "middle";
+      }
       ctx.restore();
       ctx.fillStyle = ink3;
-      if (!mini) ctx.fillText("Volume", axisX, vTop + 8);
+      if (!mini) {
+        const rv = VX.rv[n - 1];
+        ctx.fillText("Volume", axisX, vTop + 8);
+        if (rv != null) {                                     // today's volume vs the 30-day average
+          ctx.fillStyle = rv >= 1.5 ? up : ink3;
+          ctx.fillText(`${rv.toFixed(2)}×`, axisX, vTop + 22);
+        }
+      }
 
       // RS line pane
       // like the TradingView indicator: blue RS line, orange RS average,
@@ -907,6 +945,23 @@
           ctx.restore();
           ctx.fillStyle = ink3;
           ctx.fillText(mini ? "RS" : "RS line", axisX, rTop + 8);
+          if (!mini && (this.rsRating != null || c.rsScore != null)) {
+            // RS rating (1-99, from the scan) and RS score vs the index, inside the pane
+            const parts = [];
+            if (this.rsRating != null) parts.push([`RS rating ${Math.round(this.rsRating)}`, this.rsRating >= 80 ? up : ink]);
+            if (c.rsScore != null) parts.push([`RS score ${c.rsScore >= 0 ? "+" : ""}${c.rsScore.toFixed(1)}% vs ${c.rsName || "index"}`, c.rsScore >= 0 ? up : down]);
+            ctx.font = `600 11.5px ${css("--body")}`; ctx.textBaseline = "middle";
+            let tx = 8;
+            const ty = rTop + 10;
+            for (const [txt, col] of parts) {
+              const tw = ctx.measureText(txt).width + 12;
+              ctx.fillStyle = surface; ctx.globalAlpha = 0.85; ctx.fillRect(tx, ty - 9, tw, 18); ctx.globalAlpha = 1;
+              ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, ty - 8.5, tw - 1, 17);
+              ctx.fillStyle = col; ctx.fillText(txt, tx + 6, ty + 0.5);
+              tx += tw + 6;
+            }
+            ctx.font = `${mini ? 10 : 11}px ${css("--body")}`;
+          }
         }
       }
 
@@ -978,6 +1033,29 @@
     }
   }
 
+  // volume average (EMA 30), HVY / HVQ flags and relative volume, worked out once per chart
+  function volExtras(c) {
+    if (c._vx) return c._vx;
+    const v = c.v, n = v.length, a = 2 / 31;
+    const ma = new Array(n).fill(null), hv = new Int8Array(n), rv = new Array(n).fill(null);
+    let e = null, sum = 0;
+    for (let i = 0; i < n; i++) {
+      e = e == null ? v[i] : a * v[i] + (1 - a) * e;
+      ma[i] = i >= 29 ? e : null;
+      if (i >= 30) rv[i] = sum / 30 > 0 ? v[i] / (sum / 30) : null;   // vs the 30 bars before
+      sum += v[i];
+      if (i >= 30) sum -= v[i - 30];
+      if (v[i] > 0) {
+        let isY = i >= 251, isQ = i >= 62;
+        for (let k = 1; k < 252 && (isY || isQ) && i - k >= 0; k++) {
+          if (v[i - k] > v[i]) { if (k < 63) isQ = false; isY = false; }
+        }
+        hv[i] = isY ? 2 : isQ ? 1 : 0;
+      }
+    }
+    c._vx = { ma, hv, rv };
+    return c._vx;
+  }
   function niceTicks(lo, hi, count) {
     const raw = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
     const stepV = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) || raw;
@@ -1646,6 +1724,7 @@
     $("ema50Legend").hidden = !(!sv && state.screen === "50 EMA Pullback" && c.ema50);
     for (const el of document.querySelectorAll(".legend .k-ma")) el.hidden = ich;
     for (const el of document.querySelectorAll(".legend .k-ich")) el.hidden = !ich;
+    mainChart.rsRating = row.rs_rating != null ? row.rs_rating : null;   // shown in the RS pane
     mainChart.setData(c, chartOptions());
   }
   // what the chart draws depends on the screen: its own key level only, and
