@@ -649,7 +649,13 @@ canvas.mini { width: 100%; height: 340px; display: block; touch-action: pan-y; c
 .draw-sw { appearance: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--sw); border: 1px solid var(--rule-2); cursor: pointer; }
 .draw-sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink); }
 .draw-w { display: block; width: 18px; height: var(--w); background: currentColor; border-radius: 2px; }
-.draw-btn[hidden], .draw-edit[hidden] { display: none; }
+.draw-btn[hidden], .draw-edit[hidden], .draw-fill[hidden] { display: none; }
+/* fill row for closed shapes: a bucket, "no fill" (a struck-through circle), the colours and the opacity */
+.draw-fill { border-left: 1px solid var(--grid); margin-left: 2px; padding-left: 6px; }
+.draw-fill-ico { width: 18px; height: 18px; fill: none; stroke: var(--ink-3); stroke-width: 1.6; stroke-linejoin: round; flex: none; }
+.draw-sw.none { background: linear-gradient(to top right, transparent 44%, var(--down) 44% 56%, transparent 56%), var(--surface); }
+.draw-btn.draw-op { width: auto; min-width: 40px; padding: 0 5px; font: 500 12px/1 var(--body); font-variant-numeric: tabular-nums; }
+.draw-sw:focus-visible, .draw-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; transition: none; }
 /* edit box: colour, width, alert, delete; appears while a drawing is selected or being drawn */
 /* floats just below the toolbar, over the chart, so opening it never moves the chart (no blink) */
 .draw-edit { position: absolute; top: calc(100% + 4px); right: 0; z-index: 8; display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; border-radius: var(--radius);
@@ -660,6 +666,7 @@ canvas.mini { width: 100%; height: 340px; display: block; touch-action: pan-y; c
 .draw-text { position: absolute; z-index: 5; min-width: 160px; max-width: 320px; font: 500 15px/1.25 var(--body); background: var(--surface);
   border: 1px solid var(--saffron); border-radius: var(--radius); padding: 4px 8px; resize: none; box-shadow: var(--shadow-pop); }
 .draw-text:focus-visible { outline: none; }
+.draw-text.center { text-align: center; }
 #chart.drawing { cursor: crosshair; }
 #chart.over-drawing { cursor: move; }
 

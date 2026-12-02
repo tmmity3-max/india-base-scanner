@@ -130,6 +130,68 @@
     ctx.restore();
   }
 
+  // ---------- fill and text label on any drawing ----------
+  const CLOSED = new Set(["rect", "ellipse", "channel"]);      // drawings with an inside that can be filled
+  const LABEL_SIZE = 13;
+  const DEF_FILL_A = { rect: 0.12, ellipse: 0.15, channel: 0.1 };
+  // fill of a closed drawing: none, the line colour (default), or its own colour and opacity
+  function fillOf(it) {
+    if (it.fill === "none") return null;
+    return { col: colorOf(it.fill || it.color), a: it.fillA != null ? it.fillA : it.fill ? 0.2 : DEF_FILL_A[it.type] || 0.12 };
+  }
+  const upright = (a) => (a > Math.PI / 2 ? a - Math.PI : a < -Math.PI / 2 ? a + Math.PI : a);
+  // where a drawing's label sits: centred inside closed shapes, above the middle of lines
+  function labelAnchor(it, P, g) {
+    const t = it.type;
+    if (!P.length || t === "text") return null;
+    const along = (a, b) => ({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, ang: upright(Math.atan2(b[1] - a[1], b[0] - a[0])), align: "center", base: "bottom", off: -6 });
+    if (t === "rect") { const [a, b] = P; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, ang: 0, align: "center", base: "middle", off: 0 }; }
+    if (t === "ellipse") { if (P.length < 2) return null; const E = ellipseGeom(P); return { x: E.cx, y: E.cy, ang: upright(E.ang), align: "center", base: "middle", off: 0 }; }
+    if (t === "channel") {
+      const [a, b] = P, c = P[2] || P[1], dy = c[1] - b[1] - (c[0] - b[0]) * ((b[1] - a[1]) / ((b[0] - a[0]) || 1));
+      return { ...along(a, b), y: (a[1] + b[1]) / 2 + dy / 2, base: "middle", off: 0 };
+    }
+    if (t === "trend" || t === "ray" || t === "extended" || t === "arrow" || t === "infoline" || (t === "path" && P.length > 1)) return along(P[0], P[1]);
+    if (t === "brush" || t === "path") return { x: P[0][0], y: P[0][1], ang: 0, align: "left", base: "bottom", off: -8 };
+    if (t === "hline") return { x: g.plotW - 10, y: P[0][1], ang: 0, align: "right", base: "bottom", off: -5 };
+    if (t === "hray") return { x: P[0][0] + 8, y: P[0][1], ang: 0, align: "left", base: "bottom", off: -5 };
+    if (t === "vline") return { x: P[0][0], y: 12, ang: -Math.PI / 2, align: "right", base: "bottom", off: -6 };
+    if (t === "arrowUp" || t === "arrowDown") {
+      const s = 7 + (it.width || 2), up = t === "arrowUp";
+      return { x: P[0][0], y: P[0][1] + (up ? s * 2.2 + 4 : -s * 2.2 - 4), ang: 0, align: "center", base: up ? "top" : "bottom", off: 0 };
+    }
+    if (t === "fib") {
+      const p1 = it.pts[0].p, p2 = it.pts[1].p, top = Math.min(g.Y(p1), g.Y(p2));
+      return { x: (P[0][0] + P[1][0]) / 2, y: top - 16, ang: 0, align: "center", base: "bottom", off: 0 };
+    }
+    return null;
+  }
+  // the label's lines laid out in the anchor's own (rotated) frame
+  function labelLayout(ctx, A, text) {
+    const lines = String(text).split("\n"), lh = LABEL_SIZE * 1.3, n = lines.length;
+    ctx.save(); ctx.font = `500 ${LABEL_SIZE}px ${css("--body")}`;
+    const w = Math.max(...lines.map((l) => ctx.measureText(l).width)); ctx.restore();
+    const ys = lines.map((_, k) => (A.base === "middle" ? A.off + (k - (n - 1) / 2) * lh : A.base === "bottom" ? A.off - (n - 1 - k) * lh - lh / 2 : A.off + k * lh + lh / 2));
+    const x0 = A.align === "center" ? -w / 2 : A.align === "right" ? -w : 0;
+    return { lines, ys, box: [x0 - 4, ys[0] - lh / 2 - 2, x0 + w + 4, ys[n - 1] + lh / 2 + 2] };
+  }
+  function drawLabel(ctx, A, text, col, alpha) {
+    const L = labelLayout(ctx, A, text);
+    ctx.save(); ctx.translate(A.x, A.y); ctx.rotate(A.ang);
+    ctx.font = `500 ${LABEL_SIZE}px ${css("--body")}`; ctx.textAlign = A.align; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    L.lines.forEach((ln, k) => {
+      ctx.lineWidth = 3; ctx.strokeStyle = css("--surface"); ctx.globalAlpha = 0.85 * alpha; ctx.strokeText(ln, 0, L.ys[k]);
+      ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillText(ln, 0, L.ys[k]);
+    });
+    ctx.restore();
+  }
+  function inLabel(ctx, A, text, x, y) {
+    const [x0, y0, x1, y1] = labelLayout(ctx, A, text).box, dx = x - A.x, dy = y - A.y;
+    const u = dx * Math.cos(A.ang) + dy * Math.sin(A.ang), v = -dx * Math.sin(A.ang) + dy * Math.cos(A.ang);
+    return u >= x0 && u <= x1 && v >= y0 && v <= y1;
+  }
+  const HINT = "+ Add text";
+
   // ---------- drawing one item ----------
   function drawItem(ctx, g, cv, it, selected, ghost) {
     const P = screenPts(it, cv), col = colorOf(it.color);
@@ -164,7 +226,8 @@
       ctx.closePath(); ctx.fill();
     } else if (t === "rect") {
       const [a, b] = P, x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]), W = Math.abs(a[0] - b[0]), H = Math.abs(a[1] - b[1]);
-      ctx.globalAlpha = 0.12; ctx.fillRect(x, y, W, H); ctx.globalAlpha = ghost ? 0.85 : 1;
+      const F = fillOf(it);
+      if (F) { ctx.fillStyle = F.col; ctx.globalAlpha = F.a; ctx.fillRect(x, y, W, H); ctx.globalAlpha = ghost ? 0.85 : 1; }
       ctx.strokeRect(x, y, W, H);
     } else if (t === "ellipse") {
       if (ghost && P.length === 2 && !it.stage) {
@@ -175,7 +238,9 @@
       } else {
         const E = ellipseGeom(P);
         ctx.beginPath(); ctx.ellipse(E.cx, E.cy, Math.max(E.rx, 0.5), Math.max(E.ry, 0.5), E.ang, 0, Math.PI * 2);
-        ctx.globalAlpha = 0.15; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1; ctx.stroke();
+        const F = fillOf(it);
+        if (F) { ctx.fillStyle = F.col; ctx.globalAlpha = F.a; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1; }
+        ctx.stroke();
         if (ghost && P.length === 3) {          // step 2: show the four handles while sizing
           ctx.lineWidth = 1.5; ctx.fillStyle = css("--surface"); ctx.strokeStyle = css("--focus") || col;
           for (const [hx, hy] of ellipseHandles(E)) { ctx.beginPath(); ctx.arc(hx, hy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
@@ -188,7 +253,8 @@
     } else if (t === "channel") {
       const [a, b] = P, c = P[2] || P[1], dy = c[1] - b[1] - (c[0] - b[0]) * ((b[1] - a[1]) / ((b[0] - a[0]) || 1));
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0], b[1] + dy); ctx.lineTo(a[0], a[1] + dy); ctx.closePath();
-      ctx.globalAlpha = 0.1; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1;
+      const F = fillOf(it);
+      if (F) { ctx.fillStyle = F.col; ctx.globalAlpha = F.a; ctx.fill(); ctx.globalAlpha = ghost ? 0.85 : 1; }
       seg(a[0], a[1], b[0], b[1]); seg(a[0], a[1] + dy, b[0], b[1] + dy);
       ctx.setLineDash([4, 4]); ctx.lineWidth = 1; seg(a[0], a[1] + dy / 2, b[0], b[1] + dy / 2); ctx.setLineDash([]);
     } else if (t === "fib") {
@@ -222,6 +288,12 @@
         ctx.lineWidth = 3; ctx.strokeStyle = css("--surface"); ctx.globalAlpha = 0.85; ctx.strokeText(ln, x, y + k * size * 1.25);
         ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(ln, x, y + k * size * 1.25);
       });
+    }
+    // the drawing's own text, or a faint "+ Add text" inside a selected closed shape
+    if (t !== "text" && !(ghost && it.stage == null && t === "ellipse" && P.length === 2)) {
+      const A = labelAnchor(it, P, g);
+      if (A && it.label) drawLabel(ctx, A, it.label, col, ghost ? 0.85 : 1);
+      else if (A && selected && CLOSED.has(t) && !g.mini) drawLabel(ctx, A, HINT, col, 0.55);
     }
     if (selected) {
       ctx.globalAlpha = 1; ctx.lineWidth = 1.5; ctx.strokeStyle = css("--focus") || col; ctx.fillStyle = css("--surface");
@@ -308,6 +380,7 @@
   // ---------- hit testing ----------
   function hitItem(it, x, y, g, cv, ctx) {
     const P = screenPts(it, cv), t = it.type;
+    if (it.label) { const A = labelAnchor(it, P, g); if (A && inLabel(ctx, A, it.label, x, y)) return true; }
     if (t === "trend" || t === "arrow" || t === "ray" || t === "extended") {
       const s = stretch(P[0][0], P[0][1], P[1][0], P[1][1], t === "extended", t === "ray" || t === "extended");
       return distSeg(x, y, ...s) < TOL;
@@ -365,12 +438,13 @@
       this.sym = null; this.dates = []; this.dmap = new Map(); this.undo = []; this.alerts = [];
       const p = (() => { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (e) { return {}; } })();
       this.color = p.color || "#2962FF"; this.width = p.width || 2; this.magnet = !!p.magnet; this.keep = !!p.keep; this.hidden = !!p.hidden;
+      this.fill = p.fill || null; this.fillA = p.fillA != null ? p.fillA : null;   // fill for new closed shapes (null: the line colour)
       this.onAlertLine = null;           // set by the page: (symbol, price) => open the alert form
       if (bar) this.buildBar();
       document.addEventListener("keydown", (e) => this.key(e));
       if (window.ibsAlerts) window.ibsAlerts.onChange(() => this.refreshAlerts());
     }
-    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, keep: this.keep, hidden: this.hidden })); } catch (e) { /* ignore */ } }
+    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, keep: this.keep, hidden: this.hidden, fill: this.fill, fillA: this.fillA })); } catch (e) { /* ignore */ } }
     refreshAlerts() { this.alerts = window.ibsAlerts && this.sym ? window.ibsAlerts.forSymbol(this.sym) : []; this.redraw(); }
 
     setData(c) {
@@ -430,6 +504,7 @@
         }
         if (this.hidden) return false;
         const cv = this.conv();
+        if (this.onHint(x, y)) { this.openLabel(this.sel); return true; }
         if (this.sel) {
           const P = screenPts(this.sel, cv), H = handlePts(this.sel, P, g);
           const hk = H.findIndex(([hx, hy]) => Math.hypot(hx - x, hy - y) < 8);
@@ -529,8 +604,11 @@
       if (this.temp && this.temp.type === "path") { this.finishPath(); return true; }
       if (this.tool !== "cursor") return true;
       const hit = this.inPrice(e.offsetX, e.offsetY) && this.hitAt(e.offsetX, e.offsetY);
-      if (hit && hit.type === "text") { this.sel = hit; this.openText(e.offsetX, e.offsetY, hit.pts[0], hit); return true; }
-      return !!hit;
+      if (!hit) return false;
+      this.sel = hit; this.syncBar();
+      if (hit.type === "text") this.openText(e.offsetX, e.offsetY, hit.pts[0], hit);
+      else this.openLabel(hit);                                  // double-click any drawing to give it text
+      return true;
     }
     afterSecond() {
       const t = this.temp;
@@ -555,9 +633,24 @@
       const isMark = t.type === "arrowUp" || t.type === "arrowDown";
       const it = { id: uid(), type: t.type, pts: t.pts, color: isMark && this.color === "ink" ? (t.type === "arrowUp" ? "up" : "down") : this.color, width: this.width };
       if (t.text != null) it.text = t.text;
+      Object.assign(it, this.newFill(t.type));
       this.items.push(it); this.temp = null; this.persist();
       if (!this.keep) { this.tool = "cursor"; this.cv.classList.remove("drawing"); this.sel = it; }
       this.syncBar(); this.redraw();
+    }
+    newFill(type) {
+      if (!CLOSED.has(type)) return {};
+      const f = {};
+      if (this.fill) f.fill = this.fill;
+      if (this.fillA != null) f.fillA = this.fillA;
+      return f;
+    }
+    // is the pointer on the faint "+ Add text" of the selected closed shape?
+    onHint(x, y) {
+      const it = this.sel;
+      if (!it || it.label || !CLOSED.has(it.type)) return false;
+      const A = labelAnchor(it, screenPts(it, this.conv()), this.g);
+      return !!A && inLabel(this.chart.ctx, A, HINT, x, y);
     }
     hitAt(x, y) {
       const g = this.g, cv = this.conv(), ctx = this.chart.ctx;
@@ -576,33 +669,55 @@
     }
 
     // ---------- text box ----------
-    openText(x, y, pt, editing) {
+    // a small text box over the chart; done(value) runs on Enter or when it loses focus
+    textEditor(x, y, value, color, center, done) {
       this.closeText();
       const box = document.createElement("textarea");
-      box.className = "draw-text"; box.rows = 1; box.value = editing ? editing.text || "" : "";
+      box.className = "draw-text" + (center ? " center" : ""); box.rows = Math.max(1, String(value).split("\n").length); box.value = value;
       box.placeholder = "Type, then Enter";
-      box.style.left = `${this.cv.offsetLeft + x}px`; box.style.top = `${this.cv.offsetTop + y - 14}px`;
-      box.style.color = colorOf(editing ? editing.color : this.color);
+      const left = this.cv.offsetLeft + x - (center ? 80 : 0);
+      box.style.left = `${Math.max(this.cv.offsetLeft + 2, left)}px`; box.style.top = `${this.cv.offsetTop + y - 14}px`;
+      box.style.color = color;
       this.cv.parentElement.appendChild(box);
       this.textBox = box;
-      const done = (keep) => {
+      const finish = (keep) => {
         if (this.textBox !== box) return;
         const v = box.value.trim(); this.closeText();
-        if (!keep) return;
-        if (editing) {
-          this.snapshot();
-          if (v) editing.text = v; else this.items = this.items.filter((i) => i !== editing);
-          this.persist(); this.redraw();
-        } else if (v) this.commit({ type: "text", pts: [pt], text: v });
-        else if (!this.keep) this.setTool("cursor");
+        done(keep, v);
       };
       box.addEventListener("keydown", (e) => {
         e.stopPropagation();
-        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); done(true); }
-        if (e.key === "Escape") { e.preventDefault(); done(false); }
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); finish(true); }
+        if (e.key === "Escape") { e.preventDefault(); finish(false); }
       });
-      box.addEventListener("blur", () => done(true));
-      setTimeout(() => box.focus(), 0);
+      box.addEventListener("input", () => { box.rows = Math.max(1, box.value.split("\n").length); });
+      box.addEventListener("blur", () => finish(true));
+      box.focus(); box.select();                      // focus at once so the first keys are not lost
+      setTimeout(() => { if (this.textBox === box && document.activeElement !== box) box.focus(); }, 0);
+    }
+    openText(x, y, pt, editing) {
+      this.textEditor(x, y, editing ? editing.text || "" : "", colorOf(editing ? editing.color : this.color), false, (keep, v) => {
+        if (!keep) return;
+        if (editing) {
+          this.snapshot();
+          if (v) editing.text = v; else { this.items = this.items.filter((i) => i !== editing); this.sel = null; }
+          this.persist(); this.syncBar(); this.redraw();
+        } else if (v) this.commit({ type: "text", pts: [pt], text: v });
+        else if (!this.keep) this.setTool("cursor");
+      });
+    }
+    // the text that goes with any drawing (Shift+Enter for a new line; empty removes it)
+    openLabel(it) {
+      if (it.type === "text") { const p = screenPts(it, this.conv())[0]; this.openText(p[0], p[1], it.pts[0], it); return; }
+      const A = labelAnchor(it, screenPts(it, this.conv()), this.g) || { x: 40, y: 40, align: "left" };
+      const center = A.align === "center";
+      const x = center ? Math.max(84, Math.min(this.g.plotW - 84, A.x)) : Math.max(4, Math.min(this.g.plotW - 170, A.align === "right" ? A.x - 160 : A.x));
+      this.textEditor(x, Math.max(16, Math.min(this.g.priceH - 16, A.y)), it.label || "", colorOf(it.color), center, (keep, v) => {
+        if (!keep || v === (it.label || "")) { this.redraw(); return; }
+        this.snapshot();
+        if (v) it.label = v; else delete it.label;
+        this.persist(); this.syncBar(); this.redraw();
+      });
     }
     closeText() { if (this.textBox) { const b = this.textBox; this.textBox = null; b.remove(); } }
 
@@ -639,7 +754,7 @@
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, g.plotW, g.priceH); ctx.clip();
       drawAlerts(ctx, g, this.alerts);
       if (!this.hidden) for (const it of this.items) drawItem(ctx, g, cv, it, it === this.sel, false);
-      if (this.temp && this.temp.type !== "ruler") drawItem(ctx, g, cv, { ...this.temp, color: this.color, width: this.width }, false, true);
+      if (this.temp && this.temp.type !== "ruler") drawItem(ctx, g, cv, { ...this.temp, color: this.color, width: this.width, ...this.newFill(this.temp.type) }, false, true);
       const r = this.temp && this.temp.type === "ruler" ? this.temp : this.ruler;
       if (r) drawRuler(ctx, g, cv, r, this.dates);
       ctx.restore();
@@ -695,12 +810,50 @@
         if (this.sel) { this.snapshot(); this.sel.width = this.width; this.persist(); }
         this.syncBar(); this.redraw();
       });
+      // inside colour for closed shapes: none, or one of the colours, at an opacity
+      this.fillGroup = document.createElement("span");
+      this.fillGroup.className = "draw-colors draw-fill"; this.fillGroup.setAttribute("role", "group"); this.fillGroup.setAttribute("aria-label", "Fill inside");
+      this.fillGroup.innerHTML = '<svg class="draw-fill-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15c0 1.2 1 2.2 1 3a1 1 0 0 1-2 0c0-.8 1-1.8 1-3z"/></svg>';
+      this.editBox.appendChild(this.fillGroup);
+      const setFill = (f, a) => {
+        if (f !== undefined) this.fill = f;
+        if (a !== undefined) this.fillA = a;
+        this.prefs();
+        if (this.sel && CLOSED.has(this.sel.type)) {
+          this.snapshot();
+          if (f !== undefined) { if (f) this.sel.fill = f; else delete this.sel.fill; }
+          if (a !== undefined) this.sel.fillA = a;
+          this.persist();
+        }
+        this.syncBar(); this.redraw();
+      };
+      this.fillSwatches = [["none", "No fill"], ...COLORS].map(([c, name]) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "draw-sw" + (c === "none" ? " none" : ""); b.title = c === "none" ? "No fill" : `Fill: ${name}`;
+        b.setAttribute("aria-label", b.title);
+        if (c !== "none") b.style.setProperty("--sw", c === "ink" ? "var(--ink)" : c);
+        b.addEventListener("click", () => setFill(c));
+        this.fillGroup.appendChild(b); return [c, b];
+      });
+      into = this.fillGroup;
+      this.opBtn = mk("draw-btn draw-op", "Fill opacity", "", () => {
+        const steps = [0.1, 0.2, 0.35, 0.5, 0.75], cur = this.curFillA();
+        setFill(undefined, steps[(steps.findIndex((s) => s > cur + 0.001) + steps.length) % steps.length]);
+      });
+      into = this.editBox;
+      this.labelBtn = mk("draw-btn", "Add text to the drawing (or double-click it)", icon('<path d="M4 6h11M9.5 6v13M7 19h5"/><path d="M18 12v7M14.5 15.5h7"/>'), () => { if (this.sel) this.openLabel(this.sel); });
       this.alertBtn = mk("draw-btn draw-alert", "Set a Telegram alert at the selected horizontal line", icon('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'), () => {
         const it = this.sel;
         if (it && (it.type === "hline" || it.type === "hray") && this.onAlertLine) this.onAlertLine(this.sym, it.pts[0].p);
       });
       this.delBtn = mk("draw-btn", "Delete the selected drawing (Delete)", icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), () => this.deleteSel());
       this.syncBar();
+    }
+    // fill opacity of the selected closed shape, or the one new shapes get
+    curFillA() {
+      const it = this.sel && CLOSED.has(this.sel.type) ? this.sel : { type: this.tool, fill: this.fill || undefined, fillA: this.fillA != null ? this.fillA : undefined, color: this.color };
+      const F = fillOf(it);
+      return F ? F.a : it.fillA != null ? it.fillA : 0.2;
     }
     syncBar() {
       if (!this.bar || !this.toolBtns) return;
@@ -716,6 +869,17 @@
       this.hideBtn.title = this.hidden ? "Show drawings" : "Hide drawings";
       const canAlert = !!(this.sel && (this.sel.type === "hline" || this.sel.type === "hray") && this.onAlertLine);
       this.alertBtn.hidden = !canAlert;
+      const closed = this.sel ? CLOSED.has(this.sel.type) : CLOSED.has(this.tool);
+      this.fillGroup.hidden = !closed;
+      if (closed) {
+        const f = this.sel ? this.sel.fill || this.sel.color : this.fill || this.color;
+        for (const [c, b] of this.fillSwatches) b.setAttribute("aria-pressed", c === f ? "true" : "false");
+        const a = Math.round(this.curFillA() * 100);
+        this.opBtn.textContent = `${a}%`; this.opBtn.title = `Fill opacity ${a}% (click to change)`;
+        this.opBtn.disabled = f === "none";
+      }
+      this.labelBtn.hidden = !this.sel;
+      this.labelBtn.title = this.sel && this.sel.label ? "Edit the drawing's text (or double-click it)" : "Add text to the drawing (or double-click it)";
       this.delBtn.hidden = !this.sel;
       this.editBox.hidden = !(this.sel || this.tool !== "cursor");
       this.delBtn.disabled = !this.sel;
