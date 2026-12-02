@@ -728,6 +728,7 @@
           : this.tool === "path" ? "Path: click each point, double-click or Enter to finish"
           : this.tool === "ruler" ? "Ruler: drag from one point to another (Shift + drag works any time)"
           : `${TITLE[this.tool]}: ${KIND[this.tool] === "one" ? "click on the chart" : KIND[this.tool] === "text" ? "click where the text goes" : this.tool === "ellipse" ? "drag the axis, then move the mouse to set the width and click" : KIND[this.tool] === "channel" ? "drag the first line, then click to set the width" : "drag, or click two points"}. Esc to cancel.`;
+        status.title = status.textContent;              // the line is cut with "…" when long; hover shows it all
       }
     }
   }
