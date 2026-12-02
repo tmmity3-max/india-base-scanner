@@ -836,10 +836,16 @@
         this.fillGroup.appendChild(b); return [c, b];
       });
       into = this.fillGroup;
-      this.opBtn = mk("draw-btn draw-op", "Fill opacity", "", () => {
-        const steps = [0.1, 0.2, 0.35, 0.5, 0.75], cur = this.curFillA();
-        setFill(undefined, steps[(steps.findIndex((s) => s > cur + 0.001) + steps.length) % steps.length]);
-      });
+      // opacity: − and + around the value, in 5% steps from 5% to 100%
+      const stepFill = (dir) => {
+        const v = Math.round(this.curFillA() * 20) + dir;
+        setFill(undefined, Math.max(1, Math.min(20, v)) / 20);
+      };
+      this.opDown = mk("draw-btn draw-step", "Less fill opacity", "−", () => stepFill(-1));
+      this.opBtn = document.createElement("span");
+      this.opBtn.className = "draw-op"; this.opBtn.setAttribute("aria-live", "polite");
+      this.fillGroup.appendChild(this.opBtn);
+      this.opUp = mk("draw-btn draw-step", "More fill opacity", "+", () => stepFill(1));
       into = this.editBox;
       this.labelBtn = mk("draw-btn", "Add text to the drawing (or double-click it)", icon('<path d="M4 6h11M9.5 6v13M7 19h5"/><path d="M18 12v7M14.5 15.5h7"/>'), () => { if (this.sel) this.openLabel(this.sel); });
       this.alertBtn = mk("draw-btn draw-alert", "Set a Telegram alert at the selected horizontal line", icon('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'), () => {
@@ -875,8 +881,10 @@
         const f = this.sel ? this.sel.fill || this.sel.color : this.fill || this.color;
         for (const [c, b] of this.fillSwatches) b.setAttribute("aria-pressed", c === f ? "true" : "false");
         const a = Math.round(this.curFillA() * 100);
-        this.opBtn.textContent = `${a}%`; this.opBtn.title = `Fill opacity ${a}% (click to change)`;
-        this.opBtn.disabled = f === "none";
+        this.opBtn.textContent = `${a}%`; this.opBtn.title = `Fill opacity ${a}%`;
+        this.opBtn.classList.toggle("off", f === "none");
+        this.opDown.disabled = f === "none" || a <= 5;
+        this.opUp.disabled = f === "none" || a >= 100;
       }
       this.labelBtn.hidden = !this.sel;
       this.labelBtn.title = this.sel && this.sel.label ? "Edit the drawing's text (or double-click it)" : "Add text to the drawing (or double-click it)";
