@@ -43,6 +43,18 @@
     } catch (e) { /* bad JSON */ }
     return Object.assign({}, def);
   }
+  /** Average true range, 14 bars, Wilder's smoothing (as TradingView's ATR). */
+  function atr14(c) {
+    const out = new Array(c.c.length).fill(null);
+    let s = 0;
+    for (let i = 0; i < c.c.length; i++) {
+      const p = i ? c.c[i - 1] : c.c[0], tr = Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - p), Math.abs(c.l[i] - p));
+      if (i < 14) { s += tr; if (i === 13) out[i] = s / 14; }
+      else out[i] = (out[i - 1] * 13 + tr) / 14;
+    }
+    return out;
+  }
+
   class Chart {
     constructor(canvas, opts = {}) {
       this.cv = canvas; this.ctx = canvas.getContext('2d');
@@ -64,7 +76,7 @@
     /** c: {symbol, interval, d, o, h, l, c, v, ov: {bbU, bbL, sma20, ema40, }, rs, vx, bases}. keep: keep the view (live refresh). */
     setData(c, keep) {
       const prevN = this.n, wasEnd = this.c && this.end >= prevN;
-      this.c = c; this.hover = -1; this._bar = -2;
+      this.c = c; this.hover = -1; this._bar = -2; this.atr = atr14(c);
       if (this.drawLayer) this.drawLayer.setData(c);
       if (keep && prevN) {
         const add = this.n - prevN;
@@ -74,6 +86,19 @@
       this.emit();
     }
     clear() { this.c = null; this.geo = null; this.draw(); }
+    /** Small framed labels in a row, inside a pane: [[text, colour], ...]. y: their middle. */
+    badges(parts, x, y, surface, font) {
+      const ctx = this.ctx;
+      ctx.save(); ctx.font = `600 11.5px ${font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+      for (const [txt, col] of parts) {
+        const w = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = surface; ctx.globalAlpha = 0.85; ctx.fillRect(x, y - 9, w, 18); ctx.globalAlpha = 1;
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y - 8.5, w - 1, 17);
+        ctx.fillStyle = col; ctx.fillText(txt, x + 6, y + 0.5);
+        x += w + 6;
+      }
+      ctx.restore();
+    }
     /** Earnings dates (ISO strings) for the "E" markers in the volume pane; est = the expected (not yet announced) one. */
     setEarnings(dates, est) { this.earnDates = Array.isArray(dates) ? dates.slice().sort() : []; this.earnEst = est || null; this.draw(); }
     /** Earnings dates placed on bars: [{i, d, future}]. Future dates sit past the last bar. */
@@ -526,15 +551,11 @@
           }
           ctx.restore();
           ctx.fillStyle = ink3; ctx.fillText('RS line', axisX, rTop + 8);
-          if (R.rsScore != null) {
-            const txt = `RS score ${R.rsScore >= 0 ? '+' : ''}${R.rsScore.toFixed(1)}% vs ${R.name || 'index'}`, col = R.rsScore >= 0 ? up : down;
-            ctx.font = `600 11.5px ${font}`;
-            const tw = ctx.measureText(txt).width + 12, tx = 8, ty = rTop + 10;
-            ctx.fillStyle = surface; ctx.globalAlpha = 0.85; ctx.fillRect(tx, ty - 9, tw, 18); ctx.globalAlpha = 1;
-            ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(tx + 0.5, ty - 8.5, tw - 1, 17);
-            ctx.fillStyle = col; ctx.fillText(txt, tx + 6, ty + 0.5);
-            ctx.font = `11px ${font}`;
-          }
+          // RS rating: 1-99 rank against all stocks, from the daily scan (c.rsRank). RS score: against the index
+          const parts = [];
+          if (c.rsRank != null) parts.push([`RS rating ${Math.round(c.rsRank)}`, c.rsRank >= 80 ? up : ink]);
+          if (R.rsScore != null) parts.push([`RS score ${R.rsScore >= 0 ? '+' : ''}${R.rsScore.toFixed(1)}% vs ${R.name || 'index'}`, R.rsScore >= 0 ? up : down]);
+          this.badges(parts, 8, rTop + 10, surface, font);
         }
       }
 
@@ -620,6 +641,9 @@
         ctx.fillStyle = ink3; ctx.textBaseline = 'top';
         ctx.fillText(badge, plotW - ctx.measureText(badge).width - 6, 4);
       }
+      // ATR of the latest bar (it does not follow the cursor), bottom left of the price pane
+      const ai = n - 1;
+      if (this.atr[ai] != null) this.badges([[`ATR 14  ${nf2.format(this.atr[ai])} (${(this.atr[ai] / c.c[ai] * 100).toFixed(1)}%)`, ink]], 8, priceH - 14, surface, font);
       if (this.readout) {
         const i = hv >= 0 ? hv : n - 1;
         const chg = i > 0 ? (c.c[i] / c.c[i - 1] - 1) * 100 : 0;

@@ -66,6 +66,18 @@
     const r = await fetch(`${await window.ibsDataBase()}charts/${encodeURIComponent(sym)}.json`);
     return r.ok ? r.json() : null;
   }
+  let ratings = null;                                      // {symbol: 1-99}, every ranked stock, from the daily scan
+  const rating = async (sym) => {
+    if (!ratings) ratings = (async () => {
+      const base = await window.ibsDataBase(), get = async (f) => { const r = await fetch(base + f); return r.ok ? r.json() : null; };
+      const all = await get("rs.json").catch(() => null);
+      if (all && all.r) return all.r;
+      const day = await get("latest.json").catch(() => null), out = {};     // before the first rs.json: stocks on the screens
+      if (day) for (const x of Object.values(day.screens).flat()) if (x.rs_rating != null) out[x.symbol] = x.rs_rating;
+      return out;
+    })();
+    return (await ratings)[sym];
+  };
   function build(k, bench, n500) {
     const d = { symbol: k.symbol, interval: k.interval, d: k.d, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v, splits: k.splits, adjusted: k.adjusted };
     const B = bands(k.c);
@@ -165,12 +177,13 @@
     try { history.replaceState(null, "", `?symbol=${encodeURIComponent(sym)}`); } catch (e) { /* ignore */ }
     if (!data) message("Loading", sym);
     try {
-      const [k, b, n5, scan] = await Promise.all([candles(sym, S.tf), quiet(candles(S.bench, S.tf)),
-        S.layout === "sepa" && S.tf === "1d" ? quiet(candles("NIFTY500", "1d")) : null, quiet(scanFile(sym))]);
+      const [k, b, n5, scan, rank] = await Promise.all([candles(sym, S.tf), quiet(candles(S.bench, S.tf)),
+        S.layout === "sepa" && S.tf === "1d" ? quiet(candles("NIFTY500", "1d")) : null, quiet(scanFile(sym)), rating(sym)]);
       if (my !== req) return;
       if (k.c.length < 30) throw new Error(`Only ${k.c.length} ${S.tf === "1wk" ? "weeks" : "days"} of price history, too few for this chart.`);
       fund = (scan && scan.fund) || null;
       data = build(k, b, n5);
+      data.rsRank = rank;
       message();
       $("name").innerHTML = `<span class="tc-cname">${esc((fund && fund.name) || k.name || "")}</span>`;
       adjNote(k.adjusted || []);

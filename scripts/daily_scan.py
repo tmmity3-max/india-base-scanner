@@ -251,6 +251,23 @@ def write_symbols(uni: pd.DataFrame, data: dict, fund: dict, out_dir: str) -> in
     return len(rows)
 
 
+def write_rs(result: ibs.ScanResult, out_dir: str) -> int:
+    """rs.json: the RS rating (1-99) of every stock with a year of prices, for the charts:
+    {"date", "r": {symbol: rating}}. Stocks too thinly traded for the screens are placed on the
+    same scale, so the ratings on the screens don't change."""
+    m = result.metrics
+    ranked = m.loc[m["rs_rating"].notna(), "rs_raw"].sort_values().to_numpy()
+    rows = {}
+    for sym, raw, rating in zip(m["symbol"], m["rs_raw"], m["rs_rating"]):
+        if pd.notna(rating):
+            rows[sym] = int(rating)
+        elif pd.notna(raw) and len(ranked):
+            rows[sym] = int(round((ranked <= raw).mean() * 98 + 1))
+    with open(os.path.join(out_dir, "rs.json"), "w") as fh:
+        json.dump({"date": str(m["date"].max()), "r": rows}, fh, separators=(",", ":"))
+    return len(rows)
+
+
 def load_universe(name: str, cache_path: str) -> pd.DataFrame:
     """Download the symbol list; fall back to the last good copy if NSE blocks us."""
     with __import__("warnings").catch_warnings(record=True) as w:
@@ -421,6 +438,7 @@ def main():
     latest = write_site_data(result, data, args.out, args.universe, args.benchmark, fund)
     write_heatmap(data, fund, args.out, members)
     write_benchmarks(args.out)
+    print(f"RS ratings: {write_rs(result, args.out)} stocks")
     print(f"Search list: {write_symbols(uni, data, fund, args.out)} symbols")
     print(f"Scan for {latest['data_date']}:")
     print(result.summary().to_string(index=False))

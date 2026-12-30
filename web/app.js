@@ -356,6 +356,12 @@
     window.addEventListener("resize", () => { setW(load("ibs-chart-w")); setH(load("ibs-chart-h")); });
   })();
 
+  // RS rating (1-99) of every ranked stock: {symbol: rating}, written by the daily scan
+  let rsAll = null;
+  function rsRatings() {
+    if (!rsAll) rsAll = fetch(`${DATA}rs.json?v=${state.data ? state.data.data_date : ""}`).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.r) || {}).catch(() => ({}));
+    return rsAll;
+  }
   async function loadChart(sym) {
     if (chartCache.has(sym)) return chartCache.get(sym);
     const v = state.data ? state.data.data_date : "";
@@ -443,6 +449,17 @@
 
   // Chart: candles, SMAs or Ichimoku, key levels, volume, RS line, with zoom and pan
   // =====================================================================
+  /** Average true range, 14 bars, Wilder's smoothing (as TradingView's ATR). */
+  function atr14(c) {
+    const out = new Array(c.c.length).fill(null);
+    let s = 0;
+    for (let i = 0; i < c.c.length; i++) {
+      const p = i ? c.c[i - 1] : c.c[0], tr = Math.max(c.h[i] - c.l[i], Math.abs(c.h[i] - p), Math.abs(c.l[i] - p));
+      if (i < 14) { s += tr; if (i === 13) out[i] = s / 14; }
+      else out[i] = (out[i - 1] * 13 + tr) / 14;
+    }
+    return out;
+  }
   class PriceChart {
     constructor(canvas, opts = {}) {
       this.cv = canvas;
@@ -464,7 +481,7 @@
     }
 
     setData(c, o = {}) {
-      this.c = c; this.hover = -1; this.showSma10 = !!o.sma10 && !!c.sma10;
+      this.c = c; this.atr = atr14(c); this.hover = -1; this.showSma10 = !!o.sma10 && !!c.sma10;
       this.showEma50 = !!o.ema50 && !!c.ema50;
       this.ich = o.ichimoku ? computeIchimoku(c) : null;
       // only the levels asked for; bases as boxes when wanted
@@ -1029,6 +1046,15 @@
         const badge = [this.auto ? "" : "Fixed scale", this.log ? "Log scale" : ""].filter(Boolean).join(", ");
         ctx.fillStyle = ink3; ctx.textBaseline = "top";
         ctx.fillText(badge, plotW - ctx.measureText(badge).width - 6, 4);
+      }
+      const ai = n - 1;
+      if (!mini && this.atr && this.atr[ai] != null) {   // ATR of the latest bar (it does not follow the cursor), bottom left of the price pane
+        const txt = `ATR 14  ${nf2.format(this.atr[ai])} (${(this.atr[ai] / c.c[ai] * 100).toFixed(1)}%)`, y = priceH - 14;
+        ctx.save(); ctx.font = `600 11.5px ${css("--body")}`; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        const tw = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = surface; ctx.globalAlpha = 0.85; ctx.fillRect(8, y - 9, tw, 18); ctx.globalAlpha = 1;
+        ctx.strokeStyle = ink3; ctx.lineWidth = 1; ctx.strokeRect(8.5, y - 8.5, tw - 1, 17);
+        ctx.fillStyle = ink; ctx.fillText(txt, 14, y + 0.5); ctx.restore();
       }
       if (this.readout) {
         const i = hv >= 0 ? hv : n - 1;
@@ -1737,6 +1763,9 @@
     for (const el of document.querySelectorAll(".legend .k-ma")) el.hidden = ich;
     for (const el of document.querySelectorAll(".legend .k-ich")) el.hidden = !ich;
     mainChart.rsRating = row.rs_rating != null ? row.rs_rating : null;   // shown in the RS pane
+    if (mainChart.rsRating == null) rsRatings().then((r) => {              // not on a screen: from the full list
+      if (state.symbol === sym && r[sym] != null) { mainChart.rsRating = r[sym]; mainChart.draw(); }
+    });
     mainChart.setData(c, chartOptions());
   }
   // what the chart draws depends on the screen: its own key level only, and
