@@ -50,7 +50,9 @@
   function candles(sym, tf) {
     const k = sym + "|" + tf, hit = cache.get(k);
     if (hit && Date.now() - hit.at < 5 * 60e3) return hit.p;
-    const p = fetch(`/api/candles?symbol=${encodeURIComponent(sym)}&tf=${tf}`).then(async (r) => {
+    const ask = () => fetch(`/api/candles?symbol=${encodeURIComponent(sym)}&tf=${tf}`);
+    // a 5xx is usually the server just waking up: ask once more before showing an error
+    const p = ask().then((r) => (r.status >= 500 ? new Promise((ok) => setTimeout(ok, 1500)).then(ask) : r)).then(async (r) => {
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Price data is unavailable right now. Try again shortly.");
       return j;

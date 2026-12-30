@@ -16,13 +16,18 @@ const SYMBOL = /^[A-Z0-9&_.-]{1,24}$/;
 const INDEX = { NIFTY50: "NSE_INDEX|Nifty 50", NIFTY500: "NSE_INDEX|Nifty 500", MIDCAP150: "NSE_INDEX|NIFTY MIDCAP 150", SMALLCAP250: "NSE_INDEX|NIFTY SMLCAP 250" };
 // a stock moved to trade-to-trade (BE / BZ) or listed on SME (SM / ST) keeps its history; EQ wins a tie
 const RANK = { EQ: 0, EQUITY: 0, BE: 2, BZ: 3, SM: 4, ST: 5 };
-let keys = null, keysDay = "";
+let keys = null, keysDay = "", loading = null;
 
 const istDay = (ms = Date.now()) => new Date(ms + 19800e3).toISOString().slice(0, 10);
 const get = (url) => fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000) });
 
-async function instruments() {
-  if (keys && keysDay === istDay()) return keys;
+// requests that arrive together share one download of the (2 MB) list; if it fails, yesterday's list will do
+function instruments() {
+  if (keys && keysDay === istDay()) return Promise.resolve(keys);
+  if (!loading) loading = readList().catch((e) => { if (keys) return keys; throw e; }).finally(() => { loading = null; });
+  return loading;
+}
+async function readList() {
   const r = await get(MASTER);
   if (!r.ok) throw new Error("The NSE stock list is unavailable");
   let buf = Buffer.from(await r.arrayBuffer());
