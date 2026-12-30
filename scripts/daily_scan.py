@@ -340,6 +340,10 @@ def main():
     print(f"Latest session {newest.date()}: {fresh:.0%} of stocks have it")
     if fresh < 0.8:
         sys.exit(f"Only {fresh:.0%} of stocks have the {newest.date()} candle - aborting so the site keeps the last good data.")
+    # Yahoo adjusts for splits and bonuses but not for demergers; scale those (and any split it missed)
+    actions = ibs.load_corporate_actions(os.path.join(ROOT, "web", "market"))
+    fixed = ibs.adjust_corporate_actions(data, actions)
+    print(f"Corporate actions: prices adjusted for {len(fixed)} stocks")
     bench = ibs.download_benchmark(args.benchmark, period=args.period)
     bench = ibs.fill_benchmark_from_nse(bench, args.benchmark)
     result = ibs.scan(data, ibs.ScanConfig(), uni, bench)
@@ -357,7 +361,9 @@ def main():
         members[idx] = m
     missing = sorted({s for m in members.values() for s in m["symbol"]} - set(data))
     if missing:
-        data.update(ibs.download_prices(missing, period="1y", verbose=False))
+        extra = ibs.download_prices(missing, period="1y", verbose=False)
+        ibs.adjust_corporate_actions(extra, actions)
+        data.update(extra)
 
     matched = sorted({s for t in result.screens.values() if not t.empty for s in t["symbol"]})
     heat_syms = sorted({s for m in members.values() for s in m["symbol"]})

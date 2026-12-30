@@ -1,0 +1,72 @@
+/* Price adjustments shared by /api/chart and /api/candles, ported from TradeSync.
+ *
+ * Upstox and Yahoo adjust old prices for splits and bonuses, but not for demergers: on the ex-date
+ * the parent drops by the value that left (VEDL, 30 Apr 2026). As adjusted charts do, every bar
+ * before the ex-date is scaled by the ex-day gap (ex-day open / previous close). Volume is left
+ * alone, because the number of shares does not change.
+ *
+ * A split or bonus the price source has not adjusted yet (it can take a few days) is spotted the
+ * same way: the ex-day gap matches NSE's ratio. Prices are scaled and volume the other way round.
+ *
+ * Ex-dates come from NSE's corporate actions list, which TradeSync refreshes every day. If its
+ * files can't be read, the copies in web/market are used.
+ */
+"use strict";
+const SRC = "https://tradingjournalwithtanmoy.vercel.app/market/";
+const LOCAL = { demergers: require("../market/demergers.json"), splits: require("../market/splits.json") };
+const TTL = 3600e3;
+let cache = null, at = 0;
+
+async function list(name) {
+  try {
+    const r = await fetch(`${SRC}${name}.json`, { signal: AbortSignal.timeout(3000) });
+    const j = r.ok ? await r.json() : null;
+    if (j && j.rows && typeof j.rows === "object") return j.rows;
+  } catch (e) { /* use the bundled copy */ }
+  return LOCAL[name].rows;
+}
+async function actions() {
+  if (cache && Date.now() - at < TTL) return cache;
+  const [demergers, splits] = await Promise.all([list("demergers"), list("splits")]);
+  cache = { demergers, splits }; at = Date.now();
+  return cache;
+}
+
+/** Is this gap the split itself, still unadjusted? Only for ratios a normal day can't be confused with. */
+const isSplitGap = (gap, f) => f > 0 && Math.abs(Math.log(f)) > 0.2 && Math.abs(Math.log(gap / f)) < 0.12;
+
+/**
+ * k: {d: [ISO dates], o, h, l, c, v}, oldest first. Returns {k: adjusted copy, adjusted: [{type, ex, f}]}.
+ * Factors are read from the prices as given, so several events multiply correctly.
+ */
+function adjust(k, demergers = [], splits = []) {
+  const ev = [];
+  const gapAt = (ex) => {
+    const i = k.d.indexOf(ex);                              // not traded that day, or outside the history: -1
+    return i > 0 && k.c[i - 1] > 0 && k.o[i] > 0 ? { i, gap: k.o[i] / k.c[i - 1] } : null;
+  };
+  for (const [ex, f] of splits) {
+    const g = gapAt(ex);
+    if (g && isSplitGap(g.gap, f)) ev.push({ type: "split", ex, f, i: g.i });
+  }
+  for (const ex of demergers) {
+    const g = gapAt(ex);
+    if (g && g.gap > 0.03 && g.gap < 0.98 && !ev.some((e) => e.ex === ex)) ev.push({ type: "demerger", ex, f: g.gap, i: g.i });
+  }
+  if (!ev.length) return { k, adjusted: [] };
+  const out = { ...k, o: k.o.slice(), h: k.h.slice(), l: k.l.slice(), c: k.c.slice(), v: k.v.slice() };
+  for (const e of ev)
+    for (let i = 0; i < e.i; i++) {
+      for (const p of ["o", "h", "l", "c"]) out[p][i] *= e.f;
+      if (e.type === "split") out.v[i] /= e.f;
+    }
+  for (const p of ["o", "h", "l", "c"]) out[p] = out[p].map((x) => Math.round(x * 100) / 100);
+  out.v = out.v.map(Math.round);
+  return { k: out, adjusted: ev.map(({ type, ex, f }) => ({ type, ex, f: Math.round(f * 1e4) / 1e4 })).sort((a, b) => (a.ex < b.ex ? -1 : 1)) };
+}
+
+async function adjustFor(sym, k) {
+  const A = await actions();
+  return { ...adjust(k, A.demergers[sym], A.splits[sym]), splits: A.splits[sym] || [] };
+}
+module.exports = { adjust, adjustFor };

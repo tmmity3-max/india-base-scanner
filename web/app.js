@@ -1693,7 +1693,7 @@
     catch (e) {
       if (state.symbol !== sym) return;
       $("chartSub").textContent = `Couldn't load a chart for ${sym}. ${e && e.message && !/^\d+$/.test(e.message) ? e.message + ". " : ""}Check the NSE symbol and try again.`;
-      $("chartMcap").innerHTML = ""; $("fund").hidden = true; $("fundOv").hidden = true;
+      $("chartMcap").innerHTML = ""; $("fund").hidden = true; $("docs").hidden = true; $("fundOv").hidden = true;
       mainChart.clear();
       return;
     }
@@ -1701,8 +1701,9 @@
     const row = (state.data.screens[state.screen] || []).find((r) => r.symbol === sym)
       || Object.values(state.data.screens).flat().find((r) => r.symbol === sym) || {};
     const bits = [];
+    let name = "";
     if (row.industry) bits.push(row.industry);
-    else if (c.live) { const s = (await loadSymbols()).find((x) => x.s === sym); if (s && (s.n || s.i)) bits.push(s.n || s.i); }
+    else if (c.live) { const s = (await loadSymbols()).find((x) => x.s === sym); if (s) { name = s.n; if (s.n || s.i) bits.push(s.n || s.i); } }
     if (state.symbol !== sym) return;
     if (c.screens && c.screens.length) bits.push("In: " + c.screens.join(", "));
     if (c.live) bits.push("Not on today's screens, loaded live from Yahoo Finance (no bases or fundamentals)");
@@ -1718,6 +1719,8 @@
     $("chartMcap").innerHTML = mc != null ? `<span>Market cap</span><b>${mcapText(mc)}</b>` : "";
     renderFund(c, row);
     renderFundOv(c, row);
+    $("fullBtn").disabled = false;
+    renderDocs(sym, (c.fund && c.fund.name) || name);
     const sv = state.stockView;                      // stock view: not tied to a screen's chart style
     const murphy = !sv && state.screen === "Murphy";
     const ich = !sv && state.screen === "Ichimoku";
@@ -1752,6 +1755,42 @@
     if (state.symbol && mainChart.c) mainChart.setData(mainChart.c, chartOptions());
     if (state.view === "charts") refreshList();
   }
+
+  // ---------- concalls and presentations: links to where the company's own files are listed ----------
+  function renderDocs(sym, name) {
+    const q = encodeURIComponent(sym), g = (words) => `https://www.google.com/search?q=${encodeURIComponent(`"${name || sym}" ${words}`)}`;
+    const links = [
+      ["Concalls and PPTs", `https://www.screener.in/company/${q}/#documents`, "Transcripts, presentations and recordings by quarter, on Screener"],
+      ["NSE page", `https://www.nseindia.com/get-quotes/equity?symbol=${q}`, "The company's NSE page, with its announcements"],
+      ["Find transcripts", g("earnings conference call transcript"), "Google search for the company's concall transcripts"],
+      ["Find presentations", g("investor presentation filetype:pdf"), "Google search for the company's investor presentations"],
+    ];
+    $("docs").innerHTML = `<h3>Concalls and presentations</h3><p>${links.map(([t, u, d]) =>
+      `<a href="${u.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer" title="${d.replace(/"/g, "&quot;")}">${t}</a>`).join("")}</p>`;
+    $("docs").hidden = false;
+  }
+
+  // ---------- full chart (full-chart.html), opened over the page ----------
+  let fullFrom = null;
+  function openFull(sym) {
+    if (!sym || document.getElementById("fullFrame")) return;
+    fullFrom = document.activeElement;
+    const f = document.createElement("iframe");
+    f.id = "fullFrame"; f.className = "full-frame"; f.title = `${sym}, full chart`;
+    f.src = `full-chart.html?symbol=${encodeURIComponent(sym)}`;
+    f.addEventListener("load", () => f.contentWindow && f.contentWindow.focus());
+    document.body.appendChild(f);
+    document.body.classList.add("full-open");
+  }
+  function closeFull() {
+    const f = document.getElementById("fullFrame");
+    if (!f) return;
+    f.remove();
+    document.body.classList.remove("full-open");
+    if (fullFrom && fullFrom.isConnected) fullFrom.focus({ preventScroll: true });
+  }
+  window.addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.ibsFull === "close") closeFull(); });
+  $("fullBtn").addEventListener("click", () => openFull(state.symbol));
 
   function renderFund(c, row) {
     const f = c.fund || {}, box = $("fund");
@@ -1855,7 +1894,7 @@
 
   function clearChart() {
     $("fundOv").hidden = true;
-    $("chartMcap").innerHTML = ""; $("fund").hidden = true;
+    $("chartMcap").innerHTML = ""; $("fund").hidden = true; $("docs").hidden = true;
     state.symbol = null;
     $("chartTitle").textContent = "Pick a stock";
     $("chartSub").textContent = "Click any row to see its chart.";

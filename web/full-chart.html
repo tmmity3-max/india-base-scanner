@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Full chart, India Base Scanner</title>
+  <meta name="description" content="Daily and weekly chart of any NSE stock with drawing tools, bases and the RS line. Prices are adjusted for splits, bonuses and demergers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght,SHRP@200..600,0..100&display=swap" rel="stylesheet">
+  <script>
+    try { var t = (JSON.parse(localStorage.getItem("ibs-settings") || "{}").theme) || "system";
+      if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="full/full.css">
+</head>
+<body class="full">
+  <main class="tc-wrap" id="wrap">
+    <div class="tc-top">
+      <div class="tc-id">
+        <form class="tc-search" id="search" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="sym" list="symList" aria-label="NSE symbol" placeholder="Symbol" spellcheck="false" autocomplete="off">
+          <datalist id="symList"></datalist>
+        </form>
+        <span class="tc-name" id="name"></span>
+        <span class="tc-adj" id="adj" hidden></span>
+      </div>
+      <div class="tc-tools">
+        <select class="tc-sel" id="layout" aria-label="Chart layout" title="Chart layout">
+          <option value="setup">Setup: 20 SMA, 40 EMA, bands, bases</option>
+          <option value="sepa">SEPA: EMA 21 and 50, trend, 8 rules</option>
+        </select>
+        <div class="tc-tfs" role="group" aria-label="Timeframe">
+          <button type="button" class="tc-tf" data-tf="1d" title="Daily (D)">1D</button>
+          <button type="button" class="tc-tf" data-tf="1wk" title="Weekly (W)">1W</button>
+        </div>
+        <div class="tc-set">
+          <button type="button" class="tc-btn tc-gear" id="gear" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu">Settings</button>
+          <div class="tc-menu" id="menu" role="dialog" aria-label="Chart settings" hidden>
+            <div class="tc-row"><span class="tc-lbl">Chart</span>
+              <button type="button" class="tc-btn" data-type="candles">Candles</button><button type="button" class="tc-btn" data-type="bars">OHLC bars</button></div>
+            <div class="tc-row"><span class="tc-lbl">Range</span><span id="ranges"></span></div>
+            <div class="tc-row"><span class="tc-lbl">Zoom</span>
+              <button type="button" class="tc-btn" data-act="out" aria-label="Zoom out">−</button><button type="button" class="tc-btn" data-act="in" aria-label="Zoom in">+</button><button type="button" class="tc-btn" data-act="reset">Reset</button></div>
+            <div class="tc-row"><span class="tc-lbl">Price scale</span>
+              <button type="button" class="tc-btn" data-act="auto" id="auto" title="Auto-fit (A)">Auto</button><button type="button" class="tc-btn" data-act="log" id="log" title="Logarithmic (L)">Log</button></div>
+            <div class="tc-row"><span class="tc-lbl">Show</span>
+              <button type="button" class="tc-btn" data-act="bases" id="bases">Bases</button><button type="button" class="tc-btn" data-act="box" id="box">Numbers box</button></div>
+            <div class="tc-row"><span class="tc-lbl">RS line vs</span>
+              <select id="bench" aria-label="RS line benchmark"><option value="NIFTY50">Nifty 50</option><option value="NIFTY500">Nifty 500</option><option value="MIDCAP150">Midcap 150</option><option value="SMALLCAP250">Smallcap 250</option></select></div>
+            <div class="tc-row"><span class="tc-lbl">Panes</span><button type="button" class="tc-btn" data-act="panes">Reset pane sizes</button></div>
+          </div>
+        </div>
+        <button type="button" class="tc-btn" id="save" title="Download the chart as an image">Save image</button>
+        <button type="button" class="tc-btn tc-close" id="close" aria-label="Close the full chart" title="Close the full chart (Esc)">✕<span>Close</span></button>
+      </div>
+    </div>
+    <div class="tc-readout" id="readout"></div>
+    <div class="tc-body">
+      <div class="draw-side" id="drawbar"></div>
+      <div class="tc-stage">
+        <div class="fund-ov" id="numbers" hidden></div>
+        <canvas id="cv" class="tc-canvas" tabindex="0" role="img" aria-label="Price chart. Scroll to zoom, drag to move, double-click to reset."></canvas>
+        <div class="draw-float" id="drawfloat" hidden></div>
+        <div class="tc-nodata" id="msg" role="status" hidden></div>
+      </div>
+    </div>
+    <p class="draw-status" id="drawstatus" aria-live="polite"></p>
+    <div class="tc-legend" id="legend"></div>
+  </main>
+  <script src="data-source.js"></script>
+  <script src="full/splits.js"></script>
+  <script src="full/calc.js"></script>
+  <script src="full/breakout-signals.js"></script>
+  <script src="full/chart.js"></script>
+  <script src="full/draw-more.js"></script>
+  <script src="full/draw.js"></script>
+  <script src="full/full.js"></script>
+</body>
+</html>

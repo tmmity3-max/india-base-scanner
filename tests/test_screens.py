@@ -422,6 +422,22 @@ def test_golden_cross():
     assert not ibs.find_golden_cross(make_series([(0, 100), (150, 130)], seed=3), cfg)["golden_cross"]
 
 
+def test_corporate_actions():
+    idx = pd.bdate_range("2026-04-27", periods=5)
+    def frame(o, c):
+        return pd.DataFrame({"Open": o, "High": c, "Low": o, "Close": c, "Volume": [100.0] * 5}, index=idx)
+    ex = idx[3].strftime("%Y-%m-%d")
+    data = {"DEM": frame([740, 745, 770, 290, 295], [742, 750, 773, 272, 300]),      # gap 290 / 773
+            "SPL": frame([1000, 1000, 1000, 505, 500], [1000, 1000, 1000, 500, 510]),  # split Yahoo missed
+            "OK": frame([500, 500, 500, 505, 500], [500, 500, 500, 500, 510])}         # already adjusted
+    done = ibs.adjust_corporate_actions(data, {"demergers": {"DEM": [ex, "2019-01-01"]}, "splits": {"SPL": [[ex, 0.5]], "OK": [[ex, 0.5]]}})
+    assert set(done) == {"DEM", "SPL"}, done
+    assert abs(data["DEM"]["Close"].iloc[2] - 290) < 1e-6 and data["DEM"]["Volume"].iloc[0] == 100
+    assert data["DEM"]["Close"].iloc[3] == 272
+    assert data["SPL"]["Close"].iloc[0] == 500 and data["SPL"]["Volume"].iloc[0] == 200
+    assert data["OK"]["Close"].iloc[0] == 500
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

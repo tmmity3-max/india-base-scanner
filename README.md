@@ -53,6 +53,8 @@ A free website, **[india-base-scanner-web.vercel.app](https://india-base-scanner
 - **Full-size chart**: the ⛶ button (or the F key) fills the screen with the chart; Esc goes back.
 - **Drawing tools** above the chart: trend line, info line (price change, %, bars, days and angle), ray, extended line, horizontal line and ray, vertical line, arrow, arrow marks, rectangle, tilted ellipse (drag the axis, then set the width), parallel channel, Fibonacci retracement, path, brush, text and a ruler that measures the price change, % change, bars and days (or hold Shift and drag). Choose a colour and line width, snap to open/high/low/close with the magnet, select a drawing to move or delete it, and Ctrl+Z to undo. Drawings are kept in your browser, one set per stock, and stay on the same candles as new days come in.
 - **Search any NSE stock** from the box at the top (press `/`). Stocks on today's screens open on their screen; any other stock loads live from Yahoo Finance through `/api/chart`, with the moving averages and RS line but without bases or fundamentals.
+- **Full chart**: the button above a stock's chart opens a full-size chart over the page (`web/full-chart.html`, Esc closes it): daily (10 years) or weekly (20 years), a Setup and a SEPA layout, more drawing tools, and the RS line against a choice of indices. Candles come from Upstox through `/api/candles`. A stock with no drawings there yet starts with the ones from its small chart; after that the two are separate.
+- **Concalls and presentations**: links under each stock to its documents on Screener, its NSE page, and searches for transcripts and presentations.
 - **Alerts**: a Telegram message when a stock goes above or below a price, appears on a screen, or a daily list of new stocks on a screen. See [Telegram alerts](#telegram-alerts).
 
 To host your own copy, import this repo on [Vercel](https://vercel.com/new), set **Root Directory** to `web` and **Framework Preset** to *Other*, then click Deploy.
@@ -242,7 +244,7 @@ The screen lists stocks whose entry signal fired in the last 5 sessions, with th
 
 ## Data
 
-- **Prices:** Yahoo Finance via [`yfinance`](https://github.com/ranaroussi/yfinance), daily and adjusted for splits and bonuses. End-of-day data; it may be delayed or contain errors.
+- **Prices:** Yahoo Finance via [`yfinance`](https://github.com/ranaroussi/yfinance), daily and adjusted for splits and bonuses. Demergers, which it leaves out, and splits it has not caught up with are adjusted by the scan and the site, using ex-dates from NSE's corporate actions list (read from TradeSync, with a copy in `web/market`). End-of-day data; it may be delayed or contain errors.
 - **Symbol lists:** NSE's public index constituent files, with a built-in fallback list if NSE blocks the request.
 
 ## Project layout

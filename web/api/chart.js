@@ -7,6 +7,7 @@
  */
 "use strict";
 const { send } = require("./_lib");
+const { adjustFor } = require("./_adjust");
 
 const SYMBOL = /^[A-Z0-9&_.-]{1,24}$/;
 const BARS = 1260;
@@ -51,7 +52,7 @@ module.exports = async (req, res) => {
 
   const q0 = y.indicators.quote[0], ts = y.timestamp;
   const off = (y.meta && y.meta.gmtoffset) || 19800;      // IST
-  const d = [], o = [], h = [], l = [], c = [], v = [];
+  let d = [], o = [], h = [], l = [], c = [], v = [];
   for (let i = 0; i < ts.length; i++) {
     if (q0.close[i] == null || q0.open[i] == null || q0.high[i] == null || q0.low[i] == null) continue;
     const day = new Date((ts[i] + off) * 1000).toISOString().slice(0, 10);
@@ -62,6 +63,8 @@ module.exports = async (req, res) => {
     d.push(day); o.push(r2(q0.open[i])); h.push(r2(q0.high[i])); l.push(r2(q0.low[i])); c.push(r2(q0.close[i])); v.push(q0.volume[i] || 0);
   }
   if (c.length < 2) return send(res, 404, { error: `Not enough price history for ${sym}` });
+  const adj = await adjustFor(sym, { d, o, h, l, c, v });       // demergers, and splits Yahoo missed
+  ({ d, o, h, l, c, v } = adj.k);
   const s10 = sma(c, 10), s50 = sma(c, 50), s150 = sma(c, 150), s200 = sma(c, 200), e50 = ema(c, 50);
   const k = Math.max(0, c.length - BARS), tail = (a) => a.slice(k);
   const last = Math.max(0, c.length - 252);
@@ -72,6 +75,7 @@ module.exports = async (req, res) => {
     rs: null, levels: [], bases: [], screens: [],
     hi52: r2(Math.max(...h.slice(last))), lo52: r2(Math.min(...l.slice(last))),
     fund: { name: (y.meta && (y.meta.longName || y.meta.shortName)) || "" },
+    adjusted: adj.adjusted,
     source: "yahoo-live",
   };
   // an hour on Vercel's cache; candles only change once a day after the close

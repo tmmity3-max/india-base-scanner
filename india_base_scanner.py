@@ -406,6 +406,79 @@ def fill_benchmark_from_nse(series: Optional[pd.Series], name: str = "NIFTY500",
     return series
 
 
+# Demerger, split and bonus ex-dates (NSE's corporate actions list, refreshed daily by TradeSync)
+ACTIONS_URL = "https://tradingjournalwithtanmoy.vercel.app/market/{}.json"
+
+
+def load_corporate_actions(folder: Optional[str] = None) -> Dict[str, dict]:
+    """{"demergers": {symbol: [ex-date]}, "splits": {symbol: [[ex-date, factor]]}}.
+
+    Read online, else from the copies in `folder` (web/market in the repo), else empty.
+    """
+    import json
+    import os
+    import requests
+    out = {}
+    for name in ("demergers", "splits"):
+        rows = None
+        try:
+            r = requests.get(ACTIONS_URL.format(name), timeout=20)
+            rows = r.json().get("rows") if r.ok else None
+        except Exception:                              # offline or not JSON: use the copy
+            pass
+        if not isinstance(rows, dict) and folder and os.path.exists(os.path.join(folder, name + ".json")):
+            with open(os.path.join(folder, name + ".json"), encoding="utf-8") as fh:
+                rows = json.load(fh).get("rows")
+        out[name] = rows if isinstance(rows, dict) else {}
+    return out
+
+
+def adjust_corporate_actions(data: Dict[str, pd.DataFrame], actions: Dict[str, dict]) -> Dict[str, list]:
+    """Scale old prices, in place, for what Yahoo leaves out. Returns {symbol: [(type, ex-date, factor)]}.
+
+    Demergers: bars before the ex-date x (ex-day open / previous close); volume is unchanged.
+    Splits and bonuses are already adjusted by Yahoo; one it missed shows up as an ex-day gap that
+    matches NSE's ratio, and then volume is scaled too. Same rules as web/api/_adjust.js.
+    """
+    done = {}
+    price = ["Open", "High", "Low", "Close"]
+    for sym in set(actions.get("demergers", {})) | set(actions.get("splits", {})):
+        df = data.get(sym)
+        if df is None or len(df) < 2:
+            continue
+        days = {d.strftime("%Y-%m-%d"): i for i, d in enumerate(df.index)}
+
+        def gap(ex):
+            i = days.get(ex, 0)
+            if i < 1:
+                return 0, None                         # not traded that day, or outside the history
+            prev, op = float(df["Close"].iloc[i - 1]), float(df["Open"].iloc[i])
+            return i, op / prev if prev > 0 and op > 0 else None
+
+        ev = []
+        for ex, f in actions.get("splits", {}).get(sym, []):
+            i, g = gap(ex)
+            if g and f > 0 and abs(np.log(f)) > 0.2 and abs(np.log(g / f)) < 0.12:
+                ev.append(("split", ex, float(f), i))
+        for ex in actions.get("demergers", {}).get(sym, []):
+            i, g = gap(ex)
+            if g and 0.03 < g < 0.98 and not any(e[1] == ex for e in ev):
+                ev.append(("demerger", ex, g, i))
+        if not ev:
+            continue
+        df = df.copy()
+        mult, vol = np.ones(len(df)), np.ones(len(df))
+        for kind, _, f, i in ev:
+            mult[:i] *= f
+            if kind == "split":
+                vol[:i] /= f
+        df[price] = df[price].mul(mult, axis=0)
+        df["Volume"] = df["Volume"] * vol
+        data[sym] = df
+        done[sym] = [(k, ex, round(f, 4)) for k, ex, f, _ in ev]
+    return done
+
+
 def download_benchmark(name: str = "NIFTY500", period: str = "max") -> Optional[pd.Series]:
     """Benchmark close series (``NIFTY50`` or ``NIFTY500``) for the RS line."""
     import yfinance as yf
