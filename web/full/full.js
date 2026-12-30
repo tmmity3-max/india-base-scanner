@@ -11,9 +11,12 @@
   };
   const pick = (v, list) => (list.includes(v) ? v : list[0]);
   const BENCH = { NIFTY50: "Nifty 50", NIFTY500: "Nifty 500", MIDCAP150: "Midcap 150", SMALLCAP250: "Smallcap 250" };
+  const Index = window.IndexNames;
+  const clean = (s) => { const v = String(s || "").trim().toUpperCase().replace(/^NSE:/, ""), x = Index.find(v); return x ? x.key : v; };   // "NIFTY 50" -> NIFTY50
+  const title = (s) => { const x = Index.find(s); return x ? x.label : s; };
   const embedded = window.parent !== window;
   const S = {
-    sym: (new URLSearchParams(location.search).get("symbol") || "RELIANCE").toUpperCase(),
+    sym: clean(new URLSearchParams(location.search).get("symbol") || "RELIANCE"),
     tf: pick(store.get("tf"), ["1d", "1wk"]), layout: pick(store.get("layout"), ["setup", "sepa"]),
     type: pick(store.get("type"), ["candles", "bars"]), bench: pick(store.get("bench"), Object.keys(BENCH)),
     bases: store.get("bases", "1") === "1", box: store.get("box", "1") === "1",
@@ -133,10 +136,26 @@
     }
     if (fund && (fund.pe != null || fund.roe != null)) html += `<tr><th>P/E</th><td>${nf(fund.pe, 0)}</td><th>ROE</th><td>${fund.roe == null ? "–" : nf(fund.roe, 0) + "%"}</td></tr>`;
     html += `<tr><th>From 52W high</th><td class="${tone(offHi)}">${sg(offHi)}</td><th>From 52W low</th><td class="${tone(offLo)}">${sg(offLo)}</td></tr>` +
-      `<tr><th>Turnover ₹ cr</th><td>${nf(turn[turn.length - 1])}</td><th>Average, 50 ${unit}</th><td>${nf(avg(turn))}</td></tr>` +
+      (Index.find(data.symbol) ? "" : `<tr><th>Turnover ₹ cr</th><td>${nf(turn[turn.length - 1])}</td><th>Average, 50 ${unit}</th><td>${nf(avg(turn))}</td></tr>`) +
       `<tr><th>Range, 20 ${unit}</th><td>${nf(adr)}%</td><th>Volume vs average</th><td>${data.vx.rv[last] == null ? "–" : nf(data.vx.rv[last], 2) + "×"}</td></tr>`;
     el.innerHTML = `<table>${html}</table>`;
     el.hidden = false;
+  }
+  /* The market box: is each index's latest daily close above its 21 and 40 EMA? Shown with the numbers box. */
+  const MARKET = ["NIFTY50", "MIDCAP150", "SMALLCAP250"], above = {};
+  function drawMarket() {
+    const el = $("market");
+    el.hidden = !data || !S.box;
+    const cell = (n, v) => `<span>${n} EMA <i class="${v == null ? "na" : v ? "pos" : "neg"}" title="${v == null ? "No data" : v ? "Above" : "Below"}">${v == null ? "–" : v ? "▲" : "▼"}</i></span>`;
+    el.innerHTML = MARKET.map((k) => { const a = above[k] || {}; return `<span class="tc-sig-tf">${esc(title(k))}</span>${cell(21, a[21])}${cell(40, a[40])}`; }).join("");
+  }
+  function market() {                                       // after the chart, so it never holds it up
+    drawMarket();
+    Promise.all(MARKET.map((k) => quiet(candles(k, "1d")).then((b) => {
+      if (!b || !b.c.length) return;
+      const px = b.c[b.c.length - 1], a = above[k] = {};
+      [21, 40].forEach((n) => { const e = ema(b.c, n).pop(); a[n] = e == null ? null : px > e; });
+    }))).then(drawMarket);
   }
   function legend() {
     const i = (c, t, k = "") => `<span><i class="${k}" style="${k === "box" || k === "tri" ? "" : k === "dash" ? "border-color:" + c : "background:" + c}"></i>${t}</span>`;
@@ -172,10 +191,10 @@
   }
   async function load(keepView) {
     const my = ++req, sym = S.sym;
-    $("sym").value = sym; $("name").classList.add("tc-loading");
-    document.title = `${sym}, full chart`;
+    $("sym").value = title(sym); $("name").classList.add("tc-loading");
+    document.title = `${title(sym)}, full chart`;
     try { history.replaceState(null, "", `?symbol=${encodeURIComponent(sym)}`); } catch (e) { /* ignore */ }
-    if (!data) message("Loading", sym);
+    if (!data) message("Loading", title(sym));
     try {
       const [k, b, n5, scan, rank] = await Promise.all([candles(sym, S.tf), quiet(candles(S.bench, S.tf)),
         S.layout === "sepa" && S.tf === "1d" ? quiet(candles("NIFTY500", "1d")) : null, quiet(scanFile(sym)), rating(sym)]);
@@ -185,14 +204,14 @@
       data = build(k, b, n5);
       data.rsRank = rank;
       message();
-      $("name").innerHTML = `<span class="tc-cname">${esc((fund && fund.name) || k.name || "")}</span>`;
+      $("name").innerHTML = `<span class="tc-cname">${esc((fund && fund.name) || k.name || "")}${Index.find(sym) ? " · NSE index" : ""}</span>`;
       adjNote(k.adjusted || []);
       chart.setData(data, !!keepView);
-      numbers(); sync();
+      numbers(); market(); sync();
     } catch (e) {
       if (my !== req) return;
-      data = null; chart.clear(); numbers(); $("name").textContent = ""; $("adj").hidden = true;
-      message(sym, e.message);
+      data = null; chart.clear(); numbers(); drawMarket(); $("name").textContent = ""; $("adj").hidden = true;
+      message(title(sym), e.message);
     }
     $("name").classList.remove("tc-loading");
   }
@@ -215,17 +234,19 @@
     else if (a === "log") chart.setLog(!chart.log);
     else if (a === "panes") chart.resetPanes();
     else if (a === "bases") { S.bases = !S.bases; store.set("bases", S.bases ? "1" : "0"); chart.setBases(S.bases); sync(); }
-    else if (a === "box") { S.box = !S.box; store.set("box", S.box ? "1" : "0"); numbers(); sync(); }
+    else if (a === "box") { S.box = !S.box; store.set("box", S.box ? "1" : "0"); numbers(); drawMarket(); sync(); }
   });
   $("layout").addEventListener("change", (e) => { S.layout = e.target.value; store.set("layout", S.layout); load(true); });
   $("bench").addEventListener("change", (e) => { S.bench = e.target.value; store.set("bench", S.bench); load(true); });
-  const go = () => { const s = $("sym").value.trim().toUpperCase().replace(/^NSE:/, ""); if (s && s !== S.sym) { S.sym = s; load(); } $("cv").focus({ preventScroll: true }); };
+  const go = () => { const s = clean($("sym").value); if (s && s !== S.sym) { S.sym = s; load(); } $("cv").focus({ preventScroll: true }); };
   $("search").addEventListener("submit", (e) => { e.preventDefault(); go(); });
   $("sym").addEventListener("focus", () => $("sym").select());
+  const idxOpts = Index.all.map((x) => `<option value="${esc(x.label)}">NSE index</option>`).join("");
+  $("symList").innerHTML = idxOpts;
   (async () => {
     try {
       const r = await fetch(`${await window.ibsDataBase()}symbols.json`);
-      if (r.ok) $("symList").innerHTML = (await r.json()).map(([s, n]) => `<option value="${esc(s)}">${esc(n || "")}</option>`).join("");
+      if (r.ok) $("symList").innerHTML = idxOpts + (await r.json()).map(([s, n]) => `<option value="${esc(s)}">${esc(n || "")}</option>`).join("");
     } catch (e) { /* the box still takes a typed symbol */ }
   })();
   $("save").addEventListener("click", () => {
@@ -235,7 +256,7 @@
     const x = out.getContext("2d");
     x.fillStyle = css.getPropertyValue("--surface"); x.fillRect(0, 0, out.width, out.height);
     x.fillStyle = css.getPropertyValue("--ink"); x.font = `600 ${14 * r}px sans-serif`; x.textBaseline = "middle";
-    x.fillText(`${S.sym}, ${S.tf === "1wk" ? "weekly" : "daily"}, ${data.d[data.d.length - 1]}`, 10 * r, head / 2);
+    x.fillText(`${title(S.sym)}, ${S.tf === "1wk" ? "weekly" : "daily"}, ${data.d[data.d.length - 1]}`, 10 * r, head / 2);
     x.drawImage(cv, 0, head);
     out.toBlob((b) => {
       const a = document.createElement("a");

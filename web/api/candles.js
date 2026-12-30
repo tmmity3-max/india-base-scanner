@@ -3,17 +3,17 @@
  * Upstox's public historical-candle API (no token needed), with today's bar built from its
  * 30-minute candles. Splits, bonuses and demergers are adjusted (_adjust.js). Daily: 10 years.
  * Weekly: 20 years, built from the adjusted daily bars, so a demerger week is right too.
- * NIFTY50, NIFTY500, MIDCAP150 and SMALLCAP250 give the index, for the RS line.
+ * NIFTY50, MIDCAP150, NIFTYBANK and the other names in full/indices.js give the index.
  */
 "use strict";
 const zlib = require("zlib");
 const { send } = require("./_lib");
+const Index = require("../full/indices");
 const { adjustFor, staleEnd, withBse } = require("./_adjust");
 
 const API = "https://api.upstox.com/v2/historical-candle";
 const MASTER = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz";
 const SYMBOL = /^[A-Z0-9&_.-]{1,24}$/;
-const INDEX = { NIFTY50: "NSE_INDEX|Nifty 50", NIFTY500: "NSE_INDEX|Nifty 500", MIDCAP150: "NSE_INDEX|NIFTY MIDCAP 150", SMALLCAP250: "NSE_INDEX|NIFTY SMLCAP 250" };
 // a stock moved to trade-to-trade (BE / BZ) or listed on SME (SM / ST) keeps its history; EQ wins a tie
 const RANK = { EQ: 0, EQUITY: 0, BE: 2, BZ: 3, SM: 4, ST: 5 };
 let keys = null, keysDay = "", loading = null;
@@ -83,18 +83,18 @@ function weekly(k) {                                        // each week is date
 
 module.exports = async (req, res) => {
   const q = new URL(req.url, "http://x").searchParams;
-  const sym = String(q.get("symbol") || "").trim().toUpperCase(), tf = q.get("tf") === "1wk" ? "1wk" : "1d";
+  const index = Index.find(q.get("symbol")), sym = index ? index.key : String(q.get("symbol") || "").trim().toUpperCase(), tf = q.get("tf") === "1wk" ? "1wk" : "1d";
   if (!SYMBOL.test(sym)) return send(res, 400, { error: "Not an NSE symbol" });
   try {
-    const hit = INDEX[sym] ? { key: INDEX[sym], name: sym } : (await instruments()).get(sym);
+    const hit = index ? { key: `NSE_INDEX|${index.name}`, name: index.label } : (await instruments()).get(sym);
     if (!hit) return send(res, 404, { error: `${sym} is not an NSE stock symbol` });
     let raw = await daily(hit.key, tf === "1wk" ? 20 : 10);
     // a stock that joined NSE later: its earlier years come from BSE, under the same ISIN
     const from = staleEnd(raw), late = raw.d.length > 1 && raw.d[0] > shift(istDay(), tf === "1wk" ? -20 : -10, 30);
-    if (!INDEX[sym] && (from || late))
+    if (!index && (from || late))
       raw = withBse(raw, from, await daily(hit.key.replace("NSE_EQ|", "BSE_EQ|"), tf === "1wk" ? 20 : 10).catch(() => null)) || raw;
     if (raw.d.length < 2) return send(res, 404, { error: `No price history for ${sym}` });
-    const a = INDEX[sym] ? { k: raw, adjusted: [], splits: [] } : await adjustFor(sym, raw);
+    const a = index ? { k: raw, adjusted: [], splits: [] } : await adjustFor(sym, raw);
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=3600");
     return send(res, 200, { symbol: sym, name: hit.name, interval: tf, adjusted: a.adjusted, splits: a.splits, ...(tf === "1wk" ? weekly(a.k) : a.k) });
   } catch (e) {

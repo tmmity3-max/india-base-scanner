@@ -1212,7 +1212,7 @@
     if (!inp) return;
     let items = [], active = -1;
     const close = () => { list.hidden = true; inp.setAttribute("aria-expanded", "false"); active = -1; inp.removeAttribute("aria-activedescendant"); };
-    const choose = (sym) => { close(); inp.value = ""; inp.blur(); openAny(sym); };
+    const choose = (sym) => { close(); inp.value = ""; inp.blur(); const x = window.IndexNames.find(sym); if (x) openFull(x.key); else openAny(sym); };   // an index has only the full chart
     async function update() {
       const q = inp.value.trim().toUpperCase();
       if (!q) { close(); return; }
@@ -1228,8 +1228,9 @@
         if (name.includes(q) || x.i.toUpperCase().includes(q)) return 5;
         return 9;
       };
-      items = all.map((x) => [score(x), x]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0] || a[1].s.localeCompare(b[1].s)).slice(0, 12).map(([, x]) => x);
-      if (!items.some((x) => x.s === q) && /^[A-Z0-9&_.-]{1,24}$/.test(q)) items.push({ s: q, n: "Open this symbol", i: "", raw: true });
+      const idx = window.IndexNames.search(q, 6).map((x) => [x.score, { s: x.label, n: "NSE index", i: "" }]);
+      items = all.map((x) => [score(x), x]).filter(([s]) => s < 9).concat(idx).sort((a, b) => a[0] - b[0] || a[1].s.localeCompare(b[1].s)).slice(0, 12).map(([, x]) => x);
+      if (!items.some((x) => x.s === q) && !window.IndexNames.find(q) && /^[A-Z0-9&_.-]{1,24}$/.test(q)) items.push({ s: q, n: "Open this symbol", i: "", raw: true });
       list.innerHTML = "";
       items.forEach((x, k) => {
         const li = document.createElement("li");

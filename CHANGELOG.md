@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Full chart: **NSE indices** (Nifty 50, Smallcap 250, Bank and about 110 more) open from both search boxes by their usual names, and a small box shows whether the Nifty 50, Midcap 150 and Smallcap 250 are above their 21 and 40 day EMA.
 - Website: **full-size chart** button (or F), Esc to go back.
 - Website: **drawing tools** on the chart (trend line, ray, extended line, horizontal line and ray, vertical line, arrow, arrow marks, rectangle, ellipse, parallel channel, Fibonacci retracement, path, brush, text, and a ruler for price, % and time; Shift + drag measures any time), with colours, line width, magnet, undo, and drawings kept per stock in the browser. Saved drawings also show on the charts-only grid.
 - Website: **search any NSE stock** from the header (press `/`); stocks off today's screens load live from Yahoo Finance through the new `/api/chart` function. The daily scan writes `symbols.json` for the search list.
