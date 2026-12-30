@@ -149,8 +149,9 @@ canvas.grabbing{cursor:grabbing!important}canvas.on-axis{cursor:ns-resize}canvas
 .fund-ov .fo-sh .pos,.fund-ov .fo-sepa i.pos{color:var(--green-acc)}.fund-ov .fo-sh .neg,.fund-ov .fo-sepa i.neg{color:var(--red-acc)}.fund-ov .fo-sh .amb{color:var(--gold-acc)}.fund-ov .fo-sh .na,.fund-ov .fo-sepa i.na{color:var(--text-3)}
 .fund-ov .fo-sepa i{font-style:normal;font-weight:600}
 /* the market: indices against their 21 and 40 EMA (top right of the price pane, left of the price scale) */
-.tc-sig{position:absolute;right:72px;top:24px;z-index:2;pointer-events:none;display:grid;grid-template-columns:repeat(3,auto);row-gap:2px;align-items:center;font:600 11px/1.2 var(--font);color:var(--text-2);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--border);border-radius:6px;padding:3px 4px}
+.tc-sig{position:absolute;right:72px;top:24px;z-index:2;pointer-events:none;display:grid;grid-template-columns:repeat(2,auto);row-gap:2px;align-items:center;font:600 11px/1.2 var(--font);color:var(--text-2);background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--border);border-radius:6px;padding:3px 4px}
 .tc-sig[hidden]{display:none}
+.tc-sig>b{grid-column:1/-1;text-align:center;font-weight:600;color:var(--text);padding:0 6px 2px;border-bottom:1px solid var(--border)}
 .tc-sig>span{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-left:1px solid var(--border);white-space:nowrap}
 .tc-sig .tc-sig-tf{color:var(--text-3);font-weight:500;border-left:0;padding-left:2px}
 .tc-sig i{font-style:normal;font-size:9px}.tc-sig .pos{color:var(--green-acc)}.tc-sig .neg{color:var(--red-acc)}.tc-sig .na{color:var(--text-3)}

@@ -453,8 +453,8 @@ def fill_from_bse(data: Dict[str, pd.DataFrame], bse: Optional[Dict[str, pd.Data
     return out
 
 
-# Demerger, split and bonus ex-dates (NSE's corporate actions list, refreshed daily by TradeSync)
-ACTIONS_URL = "https://tradingjournalwithtanmoy.vercel.app/market/{}.json"
+# Demerger, split and bonus ex-dates (NSE's corporate actions list, refreshed by .github/workflows/results.yml)
+ACTIONS_URL = "https://raw.githubusercontent.com/tmmity3-max/india-base-scanner/results/_{}.json"
 
 
 def load_corporate_actions(folder: Optional[str] = None) -> Dict[str, dict]:

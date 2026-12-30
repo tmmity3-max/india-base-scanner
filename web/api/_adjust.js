@@ -8,11 +8,11 @@
  * A split or bonus the price source has not adjusted yet (it can take a few days) is spotted the
  * same way: the ex-day gap matches NSE's ratio. Prices are scaled and volume the other way round.
  *
- * Ex-dates come from NSE's corporate actions list, which TradeSync refreshes every day. If its
- * files can't be read, the copies in web/market are used.
+ * Ex-dates come from NSE's corporate actions list, which .github/workflows/results.yml
+ * refreshes every evening on the `results` branch. If it can't be read, the copies in web/market are used.
  */
 "use strict";
-const SRC = "https://tradingjournalwithtanmoy.vercel.app/market/";
+const SRC = "https://raw.githubusercontent.com/tmmity3-max/india-base-scanner/results/_";
 const LOCAL = { demergers: require("../market/demergers.json"), splits: require("../market/splits.json") };
 const TTL = 3600e3;
 let cache = null, at = 0;

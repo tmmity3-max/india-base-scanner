@@ -29,6 +29,8 @@
       return BRANCH_URL;   // GitHub API limit reached or offline: fall back to the branch path
     }
   }
+  // quarterly results have a branch of their own (.github/workflows/results.yml)
+  window.IBS_RESULTS_BASE = LOCAL ? "data/results/" : `https://raw.githubusercontent.com/${REPO}/results/`;
   window.ibsDataBase = () => (pending = pending || resolve());
 
   // Viewer settings, kept in this browser only.

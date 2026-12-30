@@ -170,6 +170,7 @@
         <div class="fund-ov" id="fundOv" hidden></div>
         <canvas id="chart" tabindex="0" role="img" aria-label="Price chart. Scroll to zoom, drag to move, double-click to reset."></canvas>
         <div class="chart-resize" id="chartResize" role="separator" aria-orientation="horizontal" aria-label="Drag to change the chart height. Double-click to reset." tabindex="0" title="Drag to change the chart height · double-click to reset"></div>
+        <section class="tcr" id="results" hidden aria-label="Quarterly results"></section>
         <p class="hint">Scroll or pinch to zoom, drag to move. Drag or scroll the price scale to stretch it, and double-click it to auto-fit again. Double-click the chart to reset. Pick a drawing tool above the chart; Shift + drag measures, Delete removes the selected drawing, Ctrl+Z undoes.</p>
         <div class="legend">
           <span id="sma10Legend" hidden><i class="k-sma10"></i>SMA 10</span>
@@ -273,6 +274,7 @@
   <script src="draw.js"></script>
   <script src="alerts.js"></script>
   <script src="full/indices.js"></script>
+  <script src="results.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -141,20 +141,20 @@
     el.innerHTML = `<table>${html}</table>`;
     el.hidden = false;
   }
-  /* The market box: is each index's latest daily close above its 21 and 40 EMA? Shown with the numbers box. */
+  /* The market box: is each index's latest daily close above its 21 EMA? Shown with the numbers box. */
   const MARKET = ["NIFTY50", "MIDCAP150", "SMALLCAP250"], above = {};
   function drawMarket() {
     const el = $("market");
     el.hidden = !data || !S.box;
-    const cell = (n, v) => `<span>${n} EMA <i class="${v == null ? "na" : v ? "pos" : "neg"}" title="${v == null ? "No data" : v ? "Above" : "Below"}">${v == null ? "–" : v ? "▲" : "▼"}</i></span>`;
-    el.innerHTML = MARKET.map((k) => { const a = above[k] || {}; return `<span class="tc-sig-tf">${esc(title(k))}</span>${cell(21, a[21])}${cell(40, a[40])}`; }).join("");
+    const cell = (v) => `<span>21 EMA <i class="${v == null ? "na" : v ? "pos" : "neg"}" title="${v == null ? "No data" : v ? "Above" : "Below"}">${v == null ? "–" : v ? "▲" : "▼"}</i></span>`;
+    el.innerHTML = "<b>Indices (Daily)</b>" + MARKET.map((k) => `<span class="tc-sig-tf">${esc(title(k).replace(/^Nifty (?=\D)/, ""))}</span>${cell(above[k])}`).join("");
   }
   function market() {                                       // after the chart, so it never holds it up
     drawMarket();
     Promise.all(MARKET.map((k) => quiet(candles(k, "1d")).then((b) => {
       if (!b || !b.c.length) return;
-      const px = b.c[b.c.length - 1], a = above[k] = {};
-      [21, 40].forEach((n) => { const e = ema(b.c, n).pop(); a[n] = e == null ? null : px > e; });
+      const e = ema(b.c, 21).pop();
+      above[k] = e == null ? null : b.c[b.c.length - 1] > e;
     }))).then(drawMarket);
   }
   function legend() {
@@ -171,7 +171,7 @@
     document.querySelectorAll("[data-tf]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tf === S.tf));
     document.querySelectorAll("[data-type]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.type === S.type));
     $("bases").setAttribute("aria-pressed", S.bases); $("bases").hidden = S.layout !== "setup";
-    $("box").setAttribute("aria-pressed", S.box);
+    $("box").setAttribute("aria-pressed", S.box); $("resbtn").setAttribute("aria-pressed", store.get("res", "1") === "1");
     $("layout").value = S.layout; $("bench").value = S.bench;
     $("ranges").innerHTML = (S.tf === "1wk" ? [[26, "6M"], [52, "1Y"], [104, "2Y"], [260, "5Y"], [520, "10Y"], [9999, "Max"]] : [[63, "3M"], [126, "6M"], [250, "1Y"], [500, "2Y"], [1250, "5Y"], [9999, "Max"]])
       .map(([n, t]) => `<button type="button" class="tc-btn" data-range="${n}">${t}</button>`).join("");
@@ -194,6 +194,7 @@
     $("sym").value = title(sym); $("name").classList.add("tc-loading");
     document.title = `${title(sym)}, full chart`;
     try { history.replaceState(null, "", `?symbol=${encodeURIComponent(sym)}`); } catch (e) { /* ignore */ }
+    window.IBSResults.setSymbol(Index.find(sym) ? "" : sym);
     if (!data) message("Loading", title(sym));
     try {
       const [k, b, n5, scan, rank] = await Promise.all([candles(sym, S.tf), quiet(candles(S.bench, S.tf)),
@@ -217,6 +218,7 @@
   }
 
   // ---------- controls ----------
+  window.IBSResults.init($("results")); window.IBSResults.show(store.get("res", "1") === "1");
   const menu = (open) => { $("menu").hidden = !open; $("gear").setAttribute("aria-expanded", open); };
   $("gear").addEventListener("click", () => menu($("menu").hidden));
   document.addEventListener("pointerdown", (e) => { if (!$("menu").hidden && !$("menu").contains(e.target) && e.target !== $("gear")) menu(false); }, true);
@@ -235,6 +237,7 @@
     else if (a === "panes") chart.resetPanes();
     else if (a === "bases") { S.bases = !S.bases; store.set("bases", S.bases ? "1" : "0"); chart.setBases(S.bases); sync(); }
     else if (a === "box") { S.box = !S.box; store.set("box", S.box ? "1" : "0"); numbers(); drawMarket(); sync(); }
+    else if (a === "results") { const on = store.get("res", "1") !== "1"; store.set("res", on ? "1" : "0"); window.IBSResults.show(on); sync(); }
   });
   $("layout").addEventListener("change", (e) => { S.layout = e.target.value; store.set("layout", S.layout); load(true); });
   $("bench").addEventListener("change", (e) => { S.bench = e.target.value; store.set("bench", S.bench); load(true); });

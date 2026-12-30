@@ -244,7 +244,7 @@ The screen lists stocks whose entry signal fired in the last 5 sessions, with th
 
 ## Data
 
-- **Prices:** Yahoo Finance via [`yfinance`](https://github.com/ranaroussi/yfinance), daily and adjusted for splits and bonuses. Demergers, which it leaves out, and splits it has not caught up with are adjusted by the scan and the site, using ex-dates from NSE's corporate actions list (read from TradeSync, with a copy in `web/market`). End-of-day data; it may be delayed or contain errors.
+- **Prices:** Yahoo Finance via [`yfinance`](https://github.com/ranaroussi/yfinance), daily and adjusted for splits and bonuses. Demergers, which it leaves out, and splits it has not caught up with are adjusted by the scan and the site, using ex-dates from NSE's corporate actions list (`scripts/demergers.py` and `scripts/splits.py`, every evening, on the `results` branch, with a copy in `web/market`). End-of-day data; it may be delayed or contain errors.
 - **Symbol lists:** NSE's public index constituent files, with a built-in fallback list if NSE blocks the request.
 
 ## Project layout

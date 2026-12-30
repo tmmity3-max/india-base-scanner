@@ -47,7 +47,7 @@
             <div class="tc-row"><span class="tc-lbl">Price scale</span>
               <button type="button" class="tc-btn" data-act="auto" id="auto" title="Auto-fit (A)">Auto</button><button type="button" class="tc-btn" data-act="log" id="log" title="Logarithmic (L)">Log</button></div>
             <div class="tc-row"><span class="tc-lbl">Show</span>
-              <button type="button" class="tc-btn" data-act="bases" id="bases">Bases</button><button type="button" class="tc-btn" data-act="box" id="box">Numbers box</button></div>
+              <button type="button" class="tc-btn" data-act="bases" id="bases">Bases</button><button type="button" class="tc-btn" data-act="box" id="box">Numbers box</button><button type="button" class="tc-btn" data-act="results" id="resbtn">Quarterly results</button></div>
             <div class="tc-row"><span class="tc-lbl">RS line vs</span>
               <select id="bench" aria-label="RS line benchmark"><option value="NIFTY50">Nifty 50</option><option value="NIFTY500">Nifty 500</option><option value="MIDCAP150">Midcap 150</option><option value="SMALLCAP250">Smallcap 250</option></select></div>
             <div class="tc-row"><span class="tc-lbl">Panes</span><button type="button" class="tc-btn" data-act="panes">Reset pane sizes</button></div>
@@ -62,12 +62,13 @@
       <div class="draw-side" id="drawbar"></div>
       <div class="tc-stage">
         <div class="fund-ov" id="numbers" hidden></div>
-        <div class="tc-sig" id="market" role="group" aria-label="Indices against their 21 and 40 day EMA" hidden></div>
+        <div class="tc-sig" id="market" role="group" aria-label="Indices against their 21 day EMA" hidden></div>
         <canvas id="cv" class="tc-canvas" tabindex="0" role="img" aria-label="Price chart. Scroll to zoom, drag to move, double-click to reset."></canvas>
         <div class="draw-float" id="drawfloat" hidden></div>
         <div class="tc-nodata" id="msg" role="status" hidden></div>
       </div>
     </div>
+    <section class="tcr" id="results" hidden aria-label="Quarterly results"></section>
     <p class="draw-status" id="drawstatus" aria-live="polite"></p>
     <div class="tc-legend" id="legend"></div>
   </main>
@@ -79,6 +80,7 @@
   <script src="full/chart.js"></script>
   <script src="full/draw-more.js"></script>
   <script src="full/draw.js"></script>
+  <script src="results.js"></script>
   <script src="full/full.js"></script>
 </body>
 </html>
