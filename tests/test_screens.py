@@ -438,6 +438,23 @@ def test_corporate_actions():
     assert data["OK"]["Close"].iloc[0] == 500
 
 
+def test_bse_fill():
+    idx = pd.bdate_range("2026-01-01", periods=60)
+    def frame(c, v):
+        c = np.asarray(c, float)
+        return pd.DataFrame({"Open": c, "High": c, "Low": c, "Close": c, "Volume": np.asarray(v, float)}, index=idx)
+    real = np.linspace(500, 560, 60)
+    moved = frame(np.r_[np.full(40, 250.0), real[40:]], np.r_[np.zeros(40), np.full(20, 900)])   # joins NSE on day 41
+    normal = frame(real, np.full(60, 900))
+    paused = frame(np.r_[np.full(40, 545.0), real[40:]], np.r_[np.zeros(40), np.full(20, 900)])  # frozen, but no jump
+    assert ibs.stale_end(moved) == 40 and ibs.stale_end(normal) == 0 and ibs.stale_end(paused) == 0
+    data = {"MOVED": moved, "NORMAL": normal, "OTHER": moved.copy()}
+    out = ibs.fill_from_bse(data, {"MOVED": frame(real, np.full(60, 50)), "OTHER": frame(real * 3, np.full(60, 50))})
+    assert out == {"filled": ["MOVED"], "left": ["OTHER"]}, out
+    assert np.allclose(data["MOVED"]["Close"], real) and len(data["MOVED"]) == 60
+    assert data["OTHER"]["Close"].iloc[0] == 250
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

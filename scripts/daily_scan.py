@@ -340,6 +340,9 @@ def main():
     print(f"Latest session {newest.date()}: {fresh:.0%} of stocks have it")
     if fresh < 0.8:
         sys.exit(f"Only {fresh:.0%} of stocks have the {newest.date()} candle - aborting so the site keeps the last good data.")
+    # Stocks that moved from BSE to NSE: Yahoo's prices before the move are filler, so use BSE's
+    bse = ibs.fill_from_bse(data)
+    print(f"BSE history: used for {', '.join(bse['filled']) or 'no stocks'}; no match for {', '.join(bse['left']) or 'none'}")
     # Yahoo adjusts for splits and bonuses but not for demergers; scale those (and any split it missed)
     actions = ibs.load_corporate_actions(os.path.join(ROOT, "web", "market"))
     fixed = ibs.adjust_corporate_actions(data, actions)
@@ -362,6 +365,7 @@ def main():
     missing = sorted({s for m in members.values() for s in m["symbol"]} - set(data))
     if missing:
         extra = ibs.download_prices(missing, period="1y", verbose=False)
+        ibs.fill_from_bse(extra)
         ibs.adjust_corporate_actions(extra, actions)
         data.update(extra)
 

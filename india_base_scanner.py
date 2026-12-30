@@ -406,6 +406,53 @@ def fill_benchmark_from_nse(series: Optional[pd.Series], name: str = "NIFTY500",
     return series
 
 
+def stale_end(df: pd.DataFrame, min_run: int = 15, jump: float = 0.10, lookback: int = 1260) -> int:
+    """Row where real NSE trading starts, 0 when all of it is real.
+
+    A stock that moved from BSE to NSE has no NSE prices before that day. Yahoo fills the time with one
+    frozen price and no volume, then jumps (KOVAI, 20 Apr 2026). Finds the last jump that follows `min_run`
+    or more frozen days, or a hole of over 30 days, within the last `lookback` rows. Same rule as
+    web/api/_adjust.js.
+    """
+    c, o, v = (df[k].to_numpy(float) for k in ("Close", "Open", "Volume"))
+    days = df.index.to_numpy().astype("datetime64[D]").astype(int)
+    run = start = 0                                    # run: frozen days just before row i
+    for i in range(max(1, len(c) - lookback - 1000), len(c)):
+        if (run >= min_run or days[i] - days[i - 1] > 30) and abs(o[i] / c[i - 1] - 1) > jump:
+            start = i
+        run = run + 1 if not v[i] > 0 and c[i] == c[i - 1] else 0
+    return start if start >= len(c) - lookback else 0
+
+
+def fill_from_bse(data: Dict[str, pd.DataFrame], bse: Optional[Dict[str, pd.DataFrame]] = None) -> Dict[str, list]:
+    """Replace frozen pre-NSE prices (see `stale_end`) with the stock's BSE history, in place.
+
+    Only when BSE's prices match NSE's afterwards; otherwise the stock is left as it was.
+    Returns {"filled": [symbols], "left": [symbols]}.
+    """
+    starts = {s: stale_end(df) for s, df in data.items()}
+    need = [s for s, i in starts.items() if i]
+    if bse is None:
+        bse = {}
+        for wait in (0, 10, 20):                       # Yahoo drops a few requests now and then: ask again
+            missing = [s for s in need if s not in bse]
+            if missing:
+                time.sleep(wait)
+                bse.update(download_prices(missing, suffix=".BO", verbose=False))
+    out = {"filled": [], "left": []}
+    for sym in need:
+        real, bo = data[sym].iloc[starts[sym]:], bse.get(sym)
+        ok = False
+        if bo is not None:
+            both = real["Close"].iloc[:60].to_frame("n").join(bo["Close"].rename("b"), how="inner").dropna()
+            before = bo[bo.index < real.index[0]]
+            ok = len(both) > 0 and len(before) > 0 and abs((both["n"] / both["b"]).median() - 1) <= 0.05
+        if ok:
+            data[sym] = pd.concat([before[[c for c in real.columns if c in before.columns]], real])
+        out["filled" if ok else "left"].append(sym)
+    return out
+
+
 # Demerger, split and bonus ex-dates (NSE's corporate actions list, refreshed daily by TradeSync)
 ACTIONS_URL = "https://tradingjournalwithtanmoy.vercel.app/market/{}.json"
 

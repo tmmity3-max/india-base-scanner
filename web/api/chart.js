@@ -7,7 +7,7 @@
  */
 "use strict";
 const { send } = require("./_lib");
-const { adjustFor } = require("./_adjust");
+const { adjustFor, staleEnd, withBse } = require("./_adjust");
 
 const SYMBOL = /^[A-Z0-9&_.-]{1,24}$/;
 const BARS = 1260;
@@ -30,8 +30,8 @@ function ema(c, n) {               // like pandas ewm(span=n, adjust=False)
 }
 const r2 = (v) => Math.round(v * 100) / 100;
 
-async function yahoo(sym) {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.NS?range=10y&interval=1d&includePrePost=false&events=div%2Csplit`;
+async function yahoo(sym, ex = "NS") {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}.${ex}?range=10y&interval=1d&includePrePost=false&events=div%2Csplit`;
   const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; india-base-scanner)", Accept: "application/json" } });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Yahoo Finance answered ${r.status}`);
@@ -39,6 +39,23 @@ async function yahoo(sym) {
   const res = j && j.chart && j.chart.result && j.chart.result[0];
   if (!res || !res.timestamp) return null;
   return res;
+}
+
+// Yahoo's answer as {d, o, h, l, c, v}
+function bars(y) {
+  const q0 = y.indicators.quote[0], ts = y.timestamp;
+  const off = (y.meta && y.meta.gmtoffset) || 19800;      // IST
+  const d = [], o = [], h = [], l = [], c = [], v = [];
+  for (let i = 0; i < ts.length; i++) {
+    if (q0.close[i] == null || q0.open[i] == null || q0.high[i] == null || q0.low[i] == null) continue;
+    const day = new Date((ts[i] + off) * 1000).toISOString().slice(0, 10);
+    if (d.length && d[d.length - 1] === day) {           // Yahoo sometimes repeats today's bar
+      h[h.length - 1] = Math.max(h[h.length - 1], r2(q0.high[i])); l[l.length - 1] = Math.min(l[l.length - 1], r2(q0.low[i]));
+      c[c.length - 1] = r2(q0.close[i]); v[v.length - 1] += q0.volume[i] || 0; continue;
+    }
+    d.push(day); o.push(r2(q0.open[i])); h.push(r2(q0.high[i])); l.push(r2(q0.low[i])); c.push(r2(q0.close[i])); v.push(q0.volume[i] || 0);
+  }
+  return { d, o, h, l, c, v };
 }
 
 module.exports = async (req, res) => {
@@ -50,21 +67,12 @@ module.exports = async (req, res) => {
   catch (e) { return send(res, 502, { error: e.message }); }
   if (!y) return send(res, 404, { error: `Yahoo Finance has no NSE stock called ${sym}` });
 
-  const q0 = y.indicators.quote[0], ts = y.timestamp;
-  const off = (y.meta && y.meta.gmtoffset) || 19800;      // IST
-  let d = [], o = [], h = [], l = [], c = [], v = [];
-  for (let i = 0; i < ts.length; i++) {
-    if (q0.close[i] == null || q0.open[i] == null || q0.high[i] == null || q0.low[i] == null) continue;
-    const day = new Date((ts[i] + off) * 1000).toISOString().slice(0, 10);
-    if (d.length && d[d.length - 1] === day) {           // Yahoo sometimes repeats today's bar
-      h[h.length - 1] = Math.max(h[h.length - 1], r2(q0.high[i])); l[l.length - 1] = Math.min(l[l.length - 1], r2(q0.low[i]));
-      c[c.length - 1] = r2(q0.close[i]); v[v.length - 1] += q0.volume[i] || 0; continue;
-    }
-    d.push(day); o.push(r2(q0.open[i])); h.push(r2(q0.high[i])); l.push(r2(q0.low[i])); c.push(r2(q0.close[i])); v.push(q0.volume[i] || 0);
-  }
-  if (c.length < 2) return send(res, 404, { error: `Not enough price history for ${sym}` });
-  const adj = await adjustFor(sym, { d, o, h, l, c, v });       // demergers, and splits Yahoo missed
-  ({ d, o, h, l, c, v } = adj.k);
+  let k0 = bars(y);
+  const from = staleEnd(k0);                                    // frozen prices from before the stock joined NSE
+  if (from) k0 = withBse(k0, from, await yahoo(sym, "BO").then((b) => b && bars(b)).catch(() => null)) || k0;
+  if (k0.c.length < 2) return send(res, 404, { error: `Not enough price history for ${sym}` });
+  const adj = await adjustFor(sym, k0);       // demergers, and splits Yahoo missed
+  const { d, o, h, l, c, v } = adj.k;
   const s10 = sma(c, 10), s50 = sma(c, 50), s150 = sma(c, 150), s200 = sma(c, 200), e50 = ema(c, 50);
   const k = Math.max(0, c.length - BARS), tail = (a) => a.slice(k);
   const last = Math.max(0, c.length - 252);

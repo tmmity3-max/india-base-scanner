@@ -65,8 +65,36 @@ function adjust(k, demergers = [], splits = []) {
   return { k: out, adjusted: ev.map(({ type, ex, f }) => ({ type, ex, f: Math.round(f * 1e4) / 1e4 })).sort((a, b) => (a.ex < b.ex ? -1 : 1)) };
 }
 
+/**
+ * A stock that moved from BSE to NSE has no real NSE prices before that day. Yahoo fills the time with one
+ * frozen price and no volume, then jumps (KOVAI, 20 Apr 2026); Upstox leaves a hole in the dates. Returns the
+ * index where real trading starts: the last jump of over 10% that follows 15 or more frozen days, or a hole of
+ * over 30 days, in the last five years. 0 when there is none.
+ */
+function staleEnd(k) {
+  let run = 0, start = 0;                                  // run: frozen days just before bar i
+  for (let i = 1; i < k.c.length; i++) {
+    const hole = Date.parse(k.d[i]) - Date.parse(k.d[i - 1]) > 30 * 864e5;
+    if ((run >= 15 || hole) && Math.abs(k.o[i] / k.c[i - 1] - 1) > 0.1) start = i;
+    run = !k.v[i] && k.c[i] === k.c[i - 1] ? run + 1 : 0;
+  }
+  return start >= k.c.length - 1260 ? start : 0;
+}
+/** NSE bars from index `from`, with BSE's before them. Null when BSE has nothing earlier or its prices don't match. */
+function withBse(ns, from, bo) {
+  if (!bo) return null;
+  const at = new Map(bo.d.map((d, i) => [d, i])), r = [];
+  for (let i = from; i < ns.d.length && r.length < 60; i++) if (at.has(ns.d[i])) r.push(ns.c[i] / bo.c[at.get(ns.d[i])]);
+  if (!r.length || Math.abs(r.sort((a, b) => a - b)[r.length >> 1] - 1) > 0.05) return null;
+  const n = bo.d.filter((d) => d < ns.d[from]).length;
+  if (!n) return null;
+  const out = {};
+  for (const p of ["d", "o", "h", "l", "c", "v"]) out[p] = bo[p].slice(0, n).concat(ns[p].slice(from));
+  return out;
+}
+
 async function adjustFor(sym, k) {
   const A = await actions();
   return { ...adjust(k, A.demergers[sym], A.splits[sym]), splits: A.splits[sym] || [] };
 }
-module.exports = { adjust, adjustFor };
+module.exports = { adjust, adjustFor, staleEnd, withBse };

@@ -8,7 +8,7 @@
 "use strict";
 const zlib = require("zlib");
 const { send } = require("./_lib");
-const { adjustFor } = require("./_adjust");
+const { adjustFor, staleEnd, withBse } = require("./_adjust");
 
 const API = "https://api.upstox.com/v2/historical-candle";
 const MASTER = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz";
@@ -88,7 +88,11 @@ module.exports = async (req, res) => {
   try {
     const hit = INDEX[sym] ? { key: INDEX[sym], name: sym } : (await instruments()).get(sym);
     if (!hit) return send(res, 404, { error: `${sym} is not an NSE stock symbol` });
-    const raw = await daily(hit.key, tf === "1wk" ? 20 : 10);
+    let raw = await daily(hit.key, tf === "1wk" ? 20 : 10);
+    // a stock that joined NSE later: its earlier years come from BSE, under the same ISIN
+    const from = staleEnd(raw), late = raw.d.length > 1 && raw.d[0] > shift(istDay(), tf === "1wk" ? -20 : -10, 30);
+    if (!INDEX[sym] && (from || late))
+      raw = withBse(raw, from, await daily(hit.key.replace("NSE_EQ|", "BSE_EQ|"), tf === "1wk" ? 20 : 10).catch(() => null)) || raw;
     if (raw.d.length < 2) return send(res, 404, { error: `No price history for ${sym}` });
     const a = INDEX[sym] ? { k: raw, adjusted: [], splits: [] } : await adjustFor(sym, raw);
     res.setHeader("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=3600");
