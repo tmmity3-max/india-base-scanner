@@ -636,10 +636,9 @@
           ctx.font = `11px ${font}`;
         }
       }
-      if (!this.auto || this.log) {
-        const badge = [this.auto ? '' : 'Fixed scale', this.log ? 'Log scale' : ''].filter(Boolean).join(', ');
-        ctx.fillStyle = ink3; ctx.textBaseline = 'top';
-        ctx.fillText(badge, plotW - ctx.measureText(badge).width - 6, 4);
+      if (this.log) {                                       // bottom right of the price pane: the signal boxes are at the top
+        ctx.fillStyle = ink3; ctx.textBaseline = 'bottom';
+        ctx.fillText('Log scale', plotW - ctx.measureText('Log scale').width - 6, priceH - 4);
       }
       // ATR of the latest bar (it does not follow the cursor), bottom left of the price pane
       const ai = n - 1;

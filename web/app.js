@@ -1042,8 +1042,8 @@
         }
         ctx.setLineDash([]); ctx.globalAlpha = 1;
       }
-      if (!this.auto || this.log) {   // small badge so it's obvious the scale is fixed or logarithmic
-        const badge = [this.auto ? "" : "Fixed scale", this.log ? "Log scale" : ""].filter(Boolean).join(", ");
+      if (this.log) {   // small badge so it's obvious the scale is logarithmic
+        const badge = "Log scale";
         ctx.fillStyle = ink3; ctx.textBaseline = "top";
         ctx.fillText(badge, plotW - ctx.measureText(badge).width - 6, 4);
       }

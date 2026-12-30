@@ -1444,14 +1444,19 @@
         grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
       });
       grip.addEventListener("dblclick", () => { this.fpos = null; this.prefs(); this.placeFloat(); });
-      new ResizeObserver(() => this.placeFloat()).observe(this.cv);
+      this.sigEl = fl.parentElement && fl.parentElement.querySelector(".tc-sig");
+      const ro = new ResizeObserver(() => this.placeFloat());
+      ro.observe(this.cv); if (this.sigEl) ro.observe(this.sigEl);
       this.placeFloat();
     }
     placeFloat() {
       const fl = this.floatEl, st = fl && fl.offsetParent;
       if (!st) return;
       const W = st.clientWidth, H = st.clientHeight;
-      const fx = this.fpos ? this.fpos.fx : Math.max(0, (W - fl.offsetWidth) / 2) / Math.max(1, W), fy = this.fpos ? this.fpos.fy : 8 / Math.max(1, H);
+      let top = 8;                                          // its own place: top centre, or under the signal boxes where they would meet
+      const sig = this.sigEl, mid = Math.max(0, (W - fl.offsetWidth) / 2);
+      if (sig && sig.offsetWidth && mid + fl.offsetWidth + 6 > sig.offsetLeft && sig.offsetTop < top + fl.offsetHeight) top = sig.offsetTop + sig.offsetHeight + 6;
+      const fx = this.fpos ? this.fpos.fx : mid / Math.max(1, W), fy = this.fpos ? this.fpos.fy : top / Math.max(1, H);
       fl.style.left = `${Math.max(0, Math.min(W - fl.offsetWidth, fx * W))}px`;
       fl.style.top = `${Math.max(0, Math.min(H - fl.offsetHeight, fy * H))}px`;
     }
