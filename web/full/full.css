@@ -169,7 +169,20 @@ canvas.grabbing{cursor:grabbing!important}canvas.on-axis{cursor:ns-resize}canvas
 .tc-dual .tc-stage{padding-top:40px}
 .tc-dual .tc-stage .fund-ov,.tc-dual .tc-stage .tc-sig{top:46px}
 .tc-dual .tc-stage .tc-sig{max-width:calc(100% - 78px)}
-.tc-dual.tc-wk .tc-stage{order:2}.tc-dual.tc-wk .tc-stage2{order:1}.tc-dual.tc-wk .tcw{order:3}
+.tc-dual.tc-wk .tc-stage{order:3}.tc-dual.tc-wk .tc-vgrip{order:2}.tc-dual.tc-wk .tc-stage2{order:1}.tc-dual.tc-wk .tcw{order:4}
+/* bars to drag: the chart's height (under it) and, with two charts, the width of each (between them) */
+.tc-hgrip,.tc-vgrip{flex:none;position:relative;touch-action:none;border-radius:4px}
+.tc-hgrip{height:10px;cursor:ns-resize}.tc-vgrip{width:8px;margin:0 -5px;cursor:ew-resize;z-index:3}
+.tc-hgrip::after,.tc-vgrip::after{content:"";position:absolute;inset:0;margin:auto;width:44px;height:4px;border-radius:2px;background:var(--border-2)}
+.tc-vgrip::after{width:4px;height:44px}
+:is(.tc-hgrip,.tc-vgrip):is(:hover,:focus-visible,.dragging){background:var(--tc-wash);outline:0}
+:is(.tc-hgrip,.tc-vgrip):is(:hover,:focus-visible,.dragging)::after{background:var(--blue)}
+.tc-dual .tc-stage{flex-grow:var(--tc-l,1)}.tc-dual .tc-stage2{flex-grow:calc(2 - var(--tc-l,1))}
+.tc-dual.tc-wk .tc-stage{flex-grow:calc(2 - var(--tc-l,1))}.tc-dual.tc-wk .tc-stage2{flex-grow:var(--tc-l,1)}
+@media(max-width:900px){.tc-vgrip{display:none}}
+@media(max-width:700px){.tc-hgrip{display:none}}
+/* desktop: the chart fills the screen down to its last pane, the results and the rest are below it. On a phone all of it fits one screen */
+@media(min-width:701px){body.full{overflow-y:auto}.tc-wrap{height:auto;min-height:100dvh}.tc-body{flex:none;height:var(--tc-body-h,calc(100dvh - 130px))}}
 @media(max-width:900px){.tc-dual .tc-body{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .tc-dual .draw-side{grid-area:1/1/3/2}.tc-dual .tc-stage{grid-area:1/2}.tc-dual .tc-stage2,.tc-dual.tc-wk .tc-stage:not(.tc-stage2){grid-area:2/2}.tc-dual.tc-wk .tc-stage2{grid-area:1/2}
   .tc-dual .tcw{grid-column:1/-1}}

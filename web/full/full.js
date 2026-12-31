@@ -240,6 +240,19 @@
     $("name").classList.remove("tc-loading");
   }
 
+  // ---------- height: one screen, or what the bar under the chart was dragged to (a share of the screen) ----------
+  const body = $("body");
+  function fit() {
+    const top = body.getBoundingClientRect().top + scrollY, own = +store.get("h", 0);
+    $("wrap").style.setProperty("--tc-body-h", `${Math.max(320, Math.round(own ? own * innerHeight : innerHeight - top - 14))}px`);
+  }
+  window.ChartGrip($("hgrip"), { size: () => body.offsetHeight, scroller: () => document.scrollingElement,
+    set: (px) => $("wrap").style.setProperty("--tc-body-h", `${Math.max(320, Math.min(px, innerHeight * 3))}px`),
+    save: () => store.set("h", (body.offsetHeight / innerHeight).toFixed(3)), reset: () => { store.set("h", ""); fit(); } });
+  addEventListener("resize", fit);
+  const rowsRO = new ResizeObserver(() => requestAnimationFrame(fit));       // the rows above it wrap or change
+  document.querySelectorAll(".tc-top, .tc-readout").forEach((el) => rowsRO.observe(el));
+
   // ---------- controls ----------
   window.IBSResults.init($("results")); window.IBSResults.show(store.get("res", "1") === "1");
   const menu = (open) => { $("menu").hidden = !open; $("gear").setAttribute("aria-expanded", open); };
