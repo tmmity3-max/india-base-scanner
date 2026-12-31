@@ -168,7 +168,7 @@
       i("var(--tc-rs)", "RS line") + i("var(--tc-rs-ma)", "RS average") + i("var(--tc-rs-lead)", "RS high before price", "dot");
   }
   function sync() {
-    document.querySelectorAll("[data-tf]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tf === S.tf));
+    document.querySelectorAll("[data-tf]").forEach((b) => b.setAttribute("aria-pressed", !S.dual && b.dataset.tf === S.tf)); $("dual").setAttribute("aria-pressed", !!S.dual);
     document.querySelectorAll("[data-type]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.type === S.type));
     $("bases").setAttribute("aria-pressed", S.bases); $("bases").hidden = S.layout !== "setup";
     $("box").setAttribute("aria-pressed", S.box); $("resbtn").setAttribute("aria-pressed", store.get("res", "1") === "1");
@@ -189,6 +189,29 @@
     $("msg").hidden = !title;
     $("msg").innerHTML = title ? `<b>${esc(title)}</b><small>${esc(text)}</small>` : "";
   }
+  // ---------- daily and weekly side by side (dual.js): on by its button only, off on every new visit ----------
+  let view = null;
+  async function dual(keepView) {                           // fills the second chart; the main one is already on screen
+    if (!S.dual || !data) return;
+    if (!view) {
+      view = window.DualChart({ Chart: window.FullChart, main: chart, iv: S.tf, wrap: $("wrap"), stage: $("cv").parentElement, readout: $("readout"), sig: $("market"), box: $("numbers"),
+        opts: { type: S.type, bases: S.bases }, onSwap: (tf) => { view.close(); view = null; S.tf = tf; store.set("tf", tf); load(); } });
+      view.chart.setLog(chart.log);
+    }
+    const V = view, sym = S.sym, iv = V.iv;
+    try {
+      const [k, b, n5] = await Promise.all([candles(sym, iv), quiet(candles(S.bench, iv)), S.layout === "sepa" && iv === "1d" ? quiet(candles("NIFTY500", "1d")) : null]);
+      if (V !== view || sym !== S.sym) return;
+      if (k.c.length < 30) throw new Error("Not enough price history for this one.");
+      const d = build(k, b, n5); d.rsRank = data && data.rsRank;
+      V.set(d, !!keepView); V.chart.setEarnings(chart.earnDates || []);
+    } catch (e) { if (V === view && sym === S.sym) V.fail(iv === "1wk" ? "No weekly chart" : "No daily chart", e.message); }
+  }
+  function setDual(on) {
+    S.dual = on;
+    if (on) dual(); else if (view) { view.close(); view = null; }
+    sync();
+  }
   async function load(keepView) {
     const my = ++req, sym = S.sym;
     $("sym").value = title(sym); $("name").classList.add("tc-loading");
@@ -207,11 +230,11 @@
       message();
       $("name").innerHTML = `<span class="tc-cname">${esc((fund && fund.name) || k.name || "")}${Index.find(sym) ? " · NSE index" : ""}</span>`;
       adjNote(k.adjusted || []);
-      chart.setData(data, !!keepView);
+      chart.setData(data, !!keepView); dual(keepView);
       numbers(); market(); sync();
     } catch (e) {
       if (my !== req) return;
-      data = null; chart.clear(); numbers(); drawMarket(); $("name").textContent = ""; $("adj").hidden = true;
+      data = null; chart.clear(); if (view) view.fail("", ""); numbers(); drawMarket(); $("name").textContent = ""; $("adj").hidden = true;
       message(title(sym), e.message);
     }
     $("name").classList.remove("tc-loading");
@@ -222,20 +245,21 @@
   const menu = (open) => { $("menu").hidden = !open; $("gear").setAttribute("aria-expanded", open); };
   $("gear").addEventListener("click", () => menu($("menu").hidden));
   document.addEventListener("pointerdown", (e) => { if (!$("menu").hidden && !$("menu").contains(e.target) && e.target !== $("gear")) menu(false); }, true);
-  const setTf = (tf) => { if (tf === S.tf) return; S.tf = tf; store.set("tf", tf); load(); };
+  const setTf = (tf) => { if (S.dual) setDual(false); if (tf === S.tf) return; S.tf = tf; store.set("tf", tf); load(); };
   $("wrap").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     const a = b.dataset.act;
     if (b.dataset.tf) setTf(b.dataset.tf);
-    else if (b.dataset.type) { S.type = b.dataset.type; store.set("type", S.type); chart.setType(S.type); sync(); }
+    else if (b.id === "dual") setDual(!S.dual);
+    else if (b.dataset.type) { S.type = b.dataset.type; store.set("type", S.type); chart.setType(S.type); if (view) view.chart.setType(S.type); sync(); }
     else if (b.dataset.range) chart.show(+b.dataset.range);
     else if (a === "in") chart.zoom(1 / 1.25);
     else if (a === "out") chart.zoom(1.25);
     else if (a === "reset") chart.reset();
     else if (a === "auto") chart.setAuto(!chart.auto);
-    else if (a === "log") chart.setLog(!chart.log);
-    else if (a === "panes") chart.resetPanes();
-    else if (a === "bases") { S.bases = !S.bases; store.set("bases", S.bases ? "1" : "0"); chart.setBases(S.bases); sync(); }
+    else if (a === "log") { chart.setLog(!chart.log); if (view) view.chart.setLog(chart.log); }
+    else if (a === "panes") { chart.resetPanes(); if (view) view.panes(); }
+    else if (a === "bases") { S.bases = !S.bases; store.set("bases", S.bases ? "1" : "0"); chart.setBases(S.bases); if (view) view.chart.setBases(S.bases); sync(); }
     else if (a === "box") { S.box = !S.box; store.set("box", S.box ? "1" : "0"); numbers(); drawMarket(); sync(); }
     else if (a === "results") { const on = store.get("res", "1") !== "1"; store.set("res", on ? "1" : "0"); window.IBSResults.show(on); sync(); }
   });
@@ -254,16 +278,18 @@
   })();
   $("save").addEventListener("click", () => {
     if (!data) return;
-    const cv = $("cv"), r = cv.width / cv.clientWidth, head = 30 * r, out = document.createElement("canvas"), css = getComputedStyle(document.documentElement);
-    out.width = cv.width; out.height = cv.height + head;
+    // both charts, side by side or one under the other as on screen
+    const main = $("cv"), all = view ? [main, view.chart.cv] : [main], R = all.map((c) => c.getBoundingClientRect()), r = main.width / main.clientWidth;
+    const L = Math.min(...R.map((q) => q.left)), Tp = Math.min(...R.map((q) => q.top)), W = Math.max(...R.map((q) => q.right)) - L, H = Math.max(...R.map((q) => q.bottom)) - Tp, head = 30 * r, out = document.createElement("canvas"), css = getComputedStyle(document.documentElement);
+    out.width = Math.round(W * r); out.height = Math.round(H * r + head);
     const x = out.getContext("2d");
     x.fillStyle = css.getPropertyValue("--surface"); x.fillRect(0, 0, out.width, out.height);
     x.fillStyle = css.getPropertyValue("--ink"); x.font = `600 ${14 * r}px sans-serif`; x.textBaseline = "middle";
-    x.fillText(`${title(S.sym)}, ${S.tf === "1wk" ? "weekly" : "daily"}, ${data.d[data.d.length - 1]}`, 10 * r, head / 2);
-    x.drawImage(cv, 0, head);
+    x.fillText(`${title(S.sym)}, ${view ? "daily and weekly" : S.tf === "1wk" ? "weekly" : "daily"}, ${data.d[data.d.length - 1]}`, 10 * r, head / 2);
+    all.forEach((c, i) => x.drawImage(c, (R[i].left - L) * r, head + (R[i].top - Tp) * r, R[i].width * r, R[i].height * r));
     out.toBlob((b) => {
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(b); a.download = `${S.sym}-${S.tf}.png`; a.click();
+      a.href = URL.createObjectURL(b); a.download = `${S.sym}-${view ? "1d-1wk" : S.tf}.png`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     });
   });

@@ -270,7 +270,7 @@
         }
         cv.classList.toggle('on-split', this.pointers.size === 0 && !this.drawing && !!this.splitAt(x, y));
         if (this.drawLayer && this.pointers.size === 0 && this.drawLayer.move(e, this.drawing === e.pointerId)) {
-          this.hover = x > this.plotW() ? -1 : this.xToIndex(x); this.hoverY = y; this.draw(); return;
+          this.hover = x > this.plotW() ? -1 : this.xToIndex(x); this.hoverY = y; this.draw(); this.tellHover(); return;
         }
         if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x, y });
         cv.classList.toggle('on-axis', this.inPriceAxis(x, y));
@@ -298,7 +298,7 @@
           }
         }
         this.hover = x > this.plotW() ? -1 : this.xToIndex(x); this.hoverY = y;
-        this.draw();
+        this.draw(); this.tellHover();
       });
       const up = (e) => {
         if (this.split && this.split.id === e.pointerId) {
@@ -313,7 +313,7 @@
       };
       cv.addEventListener('pointerup', up);
       cv.addEventListener('pointercancel', up);
-      cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { this.hover = -1; this.hoverY = -1; if (this.drawLayer) this.drawLayer.hoverIt = null; this.draw(); } });
+      cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { this.hover = -1; this.hoverY = -1; if (this.drawLayer) this.drawLayer.hoverIt = null; this.draw(); this.tellHover(); } });
       cv.addEventListener('dblclick', (e) => {
         if (this.splitAt(e.offsetX, e.offsetY)) { this.resetPanes(); return; }
         if (this.drawLayer && this.drawLayer.dblclick(e)) return;
@@ -334,6 +334,18 @@
         else return;
         e.preventDefault();
       });
+    }
+    /** The date under the cursor (the end of its week on a weekly chart), for a second chart beside this one (dual.js). */
+    tellHover() {
+      if (!this.onHover) return;
+      const d = this.c && this.c.d[this.hover];
+      this.onHover(d ? (this.c.interval === '1wk' ? new Date(Date.parse(d + 'T00:00:00Z') + 6 * 864e5).toISOString().slice(0, 10) : d) : null);
+    }
+    /** Mark the bar of this date (null: none), without a price line. */
+    follow(d) {
+      let i = -1;
+      if (d && this.c) { i = this.n - 1; while (i >= 0 && this.c.d[i] > d) i--; }
+      this.hover = i; this.hoverY = -1; this.draw();
     }
     pinchDist() { const [a, b] = [...this.pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }
     pinchMid() { const [a, b] = [...this.pointers.values()]; return (a.x + b.x) / 2; }

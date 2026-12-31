@@ -783,6 +783,9 @@
       this.fpos = p.fpos && typeof p.fpos.fx === "number" ? p.fpos : null;               // floating bar position (share of the chart)
       this.onAlertLine = null;           // set by the page: (symbol, drawing) => open the Create alert window
       this.onAlertKey = null;            // set by the page: Alt + A => open the Create alert window
+      this.view = !!opts.view;           // shows the drawings of another chart (dual.js): nothing can be drawn or changed here
+      this.onSave = null;                // called after every change, for that second chart
+      if (this.view) return;
       if (bar) this.buildBar();
       // drawings arriving from another device (the cloud sync writes them into this browser's storage)
       this.onStore = (e) => {
@@ -796,7 +799,7 @@
       document.addEventListener("keydown", (e) => this.key(e));
       if (window.ibsAlerts) window.ibsAlerts.onChange(() => this.refreshAlerts());
     }
-    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, hidden: this.hidden, fill: this.fill, fillA: this.fillA, fav: this.fav, grp: this.grp, fpos: this.fpos })); } catch (e) { /* ignore */ } }
+    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, hidden: this.hidden, fill: this.fill, fillA: this.fillA, fav: this.fav, grp: this.grp, fpos: this.fpos })); } catch (e) { /* ignore */ } if (this.onSave) this.onSave(); }
     /** after a split or bonus the candles are on a new price scale: bring the drawings along (tc-splits.js) */
     fitScale() {
       const c = this.data;
@@ -840,6 +843,7 @@
     }
     onPane(it) { return (it.pane || "price") === (this.pane || "price"); }
     down(e) {
+      if (this.view) return false;
       const id = this.temp ? this.temp.pane || "price" : this.paneAt(e.offsetY);
       if (!id) return false;
       // a position (long / short) and the price-only tools belong on the price pane
@@ -850,6 +854,7 @@
       return r;
     }
     move(e, pressed) {
+      if (this.view) return false;
       const id = this.drag ? this.drag.item.pane || "price" : this.temp ? this.temp.pane || "price" : this.paneAt(e.offsetY);
       if (!id) {
         if (this.hoverIt) { this.hoverIt = null; this.redraw(); }
@@ -865,6 +870,7 @@
       return this._up(this.local(e, this.pane || "price"));
     }
     dblclick(e) {
+      if (this.view) return false;
       const id = this.temp ? this.temp.pane || "price" : this.paneAt(e.offsetY);
       if (!id) return false;
       this.pane = id;
@@ -872,7 +878,9 @@
     }
     conv() { const cv = makeConv(this.g, this.dates, this.dmap); cv.data = this.chart.c; return cv; }
     redraw() { this.chart.draw(); }
-    persist() { if (window.TCSplits && this.data && this.data.symbol === this.sym) window.TCSplits.stamp(this.items, this.data.d, this.data.c); if (this.sym) save(this.sym, this.items); }
+    persist() { if (this.view) return; if (window.TCSplits && this.data && this.data.symbol === this.sym) window.TCSplits.stamp(this.items, this.data.d, this.data.c); if (this.sym) save(this.sym, this.items); if (this.onSave) this.onSave(); }
+    /** (view) take over the drawings of the chart they are made on */
+    reload(from) { this.items = this.sym ? load(this.sym) : []; this.hidden = from.hidden; this.fitScale(); this.redraw(); }
     snapshot() { this.undo.push(JSON.stringify(this.items)); if (this.undo.length > 60) this.undo.shift(); this.redo = []; }
     undoLast() {
       if (!this.undo.length) return;
@@ -1444,18 +1452,19 @@
         grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
       });
       grip.addEventListener("dblclick", () => { this.fpos = null; this.prefs(); this.placeFloat(); });
-      this.sigEl = fl.parentElement && fl.parentElement.querySelector(".tc-sig");
       const ro = new ResizeObserver(() => this.placeFloat());
-      ro.observe(this.cv); if (this.sigEl) ro.observe(this.sigEl);
+      ro.observe(this.cv); fl.parentElement.querySelectorAll(".fund-ov,.tc-sig").forEach((el) => ro.observe(el));
       this.placeFloat();
     }
     placeFloat() {
       const fl = this.floatEl, st = fl && fl.offsetParent;
       if (!st) return;
       const W = st.clientWidth, H = st.clientHeight;
-      let top = 8;                                          // its own place: top centre, or under the signal boxes where they would meet
-      const sig = this.sigEl, mid = Math.max(0, (W - fl.offsetWidth) / 2);
-      if (sig && sig.offsetWidth && mid + fl.offsetWidth + 6 > sig.offsetLeft && sig.offsetTop < top + fl.offsetHeight) top = sig.offsetTop + sig.offsetHeight + 6;
+      let top = 8 + this.cv.offsetTop;                                          // its own place: top centre, or under the boxes over the chart where they would meet
+      const mid = Math.max(0, (W - fl.offsetWidth) / 2);
+      for (const el of st.querySelectorAll(".fund-ov,.tc-sig")) {
+        if (el.offsetWidth && mid + fl.offsetWidth + 6 > el.offsetLeft && mid < el.offsetLeft + el.offsetWidth + 6 && el.offsetTop < top + fl.offsetHeight) top = Math.max(top, el.offsetTop + el.offsetHeight + 6);
+      }
       const fx = this.fpos ? this.fpos.fx : mid / Math.max(1, W), fy = this.fpos ? this.fpos.fy : top / Math.max(1, H);
       fl.style.left = `${Math.max(0, Math.min(W - fl.offsetWidth, fx * W))}px`;
       fl.style.top = `${Math.max(0, Math.min(H - fl.offsetHeight, fy * H))}px`;
