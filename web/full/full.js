@@ -173,7 +173,7 @@
     $("bases").setAttribute("aria-pressed", S.bases); $("bases").hidden = S.layout !== "setup";
     $("box").setAttribute("aria-pressed", S.box); $("resbtn").setAttribute("aria-pressed", store.get("res", "1") === "1");
     $("layout").value = S.layout; $("bench").value = S.bench;
-    $("ranges").innerHTML = (S.tf === "1wk" ? [[26, "6M"], [52, "1Y"], [104, "2Y"], [260, "5Y"], [520, "10Y"], [9999, "Max"]] : [[63, "3M"], [126, "6M"], [250, "1Y"], [500, "2Y"], [1250, "5Y"], [9999, "Max"]])
+    $("ranges").innerHTML = ((view ? view.activeIv : S.tf) === "1wk" ? [[26, "6M"], [52, "1Y"], [104, "2Y"], [260, "5Y"], [520, "10Y"], [9999, "Max"]] : [[63, "3M"], [126, "6M"], [250, "1Y"], [500, "2Y"], [1250, "5Y"], [9999, "Max"]])
       .map(([n, t]) => `<button type="button" class="tc-btn" data-range="${n}">${t}</button>`).join("");
     legend();
   }
@@ -191,12 +191,12 @@
   }
   // ---------- daily and weekly side by side (dual.js): on by its button only, off on every new visit ----------
   let view = null;
+  const picked = () => (view ? view.active : chart);            // the chart the buttons work on
   async function dual(keepView) {                           // fills the second chart; the main one is already on screen
     if (!S.dual || !data) return;
     if (!view) {
       view = window.DualChart({ Chart: window.FullChart, main: chart, iv: S.tf, wrap: $("wrap"), stage: $("cv").parentElement, readout: $("readout"), sig: $("market"), box: $("numbers"),
-        opts: { type: S.type, bases: S.bases }, onSwap: (tf) => { view.close(); view = null; S.tf = tf; store.set("tf", tf); load(); } });
-      view.chart.setLog(chart.log);
+        opts: { type: S.type, bases: S.bases }, onSelect: () => sync() });
     }
     const V = view, sym = S.sym, iv = V.iv;
     try {
@@ -265,12 +265,12 @@
     if (b.dataset.tf) setTf(b.dataset.tf);
     else if (b.id === "dual") setDual(!S.dual);
     else if (b.dataset.type) { S.type = b.dataset.type; store.set("type", S.type); chart.setType(S.type); if (view) view.chart.setType(S.type); sync(); }
-    else if (b.dataset.range) chart.show(+b.dataset.range);
-    else if (a === "in") chart.zoom(1 / 1.25);
-    else if (a === "out") chart.zoom(1.25);
-    else if (a === "reset") chart.reset();
-    else if (a === "auto") chart.setAuto(!chart.auto);
-    else if (a === "log") { chart.setLog(!chart.log); if (view) view.chart.setLog(chart.log); }
+    else if (b.dataset.range) picked().show(+b.dataset.range);
+    else if (a === "in") picked().zoom(1 / 1.25);
+    else if (a === "out") picked().zoom(1.25);
+    else if (a === "reset") picked().reset();
+    else if (a === "auto") picked().setAuto(!picked().auto);
+    else if (a === "log") picked().setLog(!picked().log);
     else if (a === "panes") { chart.resetPanes(); if (view) view.panes(); }
     else if (a === "bases") { S.bases = !S.bases; store.set("bases", S.bases ? "1" : "0"); chart.setBases(S.bases); if (view) view.chart.setBases(S.bases); sync(); }
     else if (a === "box") { S.box = !S.box; store.set("box", S.box ? "1" : "0"); numbers(); drawMarket(); sync(); }
@@ -278,7 +278,7 @@
   });
   $("layout").addEventListener("change", (e) => { S.layout = e.target.value; store.set("layout", S.layout); load(true); });
   $("bench").addEventListener("change", (e) => { S.bench = e.target.value; store.set("bench", S.bench); load(true); });
-  const go = () => { const s = clean($("sym").value); if (s && s !== S.sym) { S.sym = s; load(); } $("cv").focus({ preventScroll: true }); };
+  const go = () => { const s = clean($("sym").value); if (s && s !== S.sym) { S.sym = s; load(); } picked().cv.focus({ preventScroll: true }); };
   $("search").addEventListener("submit", (e) => { e.preventDefault(); go(); });
   $("sym").addEventListener("focus", () => $("sym").select());
   const idxOpts = Index.all.map((x) => `<option value="${esc(x.label)}">NSE index</option>`).join("");

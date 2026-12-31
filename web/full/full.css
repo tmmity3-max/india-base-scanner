@@ -165,7 +165,7 @@ canvas.grabbing{cursor:grabbing!important}canvas.on-axis{cursor:ns-resize}canvas
 .tc-cap{position:absolute;left:0;right:0;top:0;height:38px;display:flex;align-items:flex-start;gap:10px;overflow:hidden;font-size:.76rem}
 .tc-cap-tf{flex:none;font-weight:600;color:var(--text);line-height:18px}
 .tc-cap .tc-readout{flex:1;min-width:0;height:38px!important;min-height:0;margin:0!important;overflow:hidden;font-size:.72rem!important;line-height:18px;gap:0 9px;align-content:flex-start}
-.tc-swap{flex:none;height:24px;border-color:var(--border);color:var(--text)}
+.tc-dual .tc-stage.is-active .tc-canvas{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.tc-dual .is-active .tc-cap-tf{color:var(--blue)}
 .tc-dual .tc-stage{padding-top:40px}
 .tc-dual .tc-stage .fund-ov,.tc-dual .tc-stage .tc-sig{top:46px}
 .tc-dual .tc-stage .tc-sig{max-width:calc(100% - 78px)}

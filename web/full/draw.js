@@ -792,7 +792,7 @@
         if (this.drag || this.temp || this.editing) return;   // mid-edit: the next save merges in the cloud
         this.items = load(this.sym); this.fitScale();
         if (this.sel && !this.items.includes(this.sel)) this.sel = this.items.find((x) => x.id === this.sel.id) || null;
-        this.chart.draw();
+        this.chart.draw(); if (this.onSave) this.onSave();
       };
       window.addEventListener("storage", this.onStore);
       document.addEventListener("keydown", (e) => this.key(e));
@@ -807,7 +807,7 @@
       if (r.moved) { this.undo = []; this.redo = []; }
       if (r.changed) this.persist();
     }
-    refreshAlerts() { this.alerts = window.ibsAlerts && this.sym ? window.ibsAlerts.forSymbol(this.sym) : []; this.redraw(); }
+    refreshAlerts() { this.alerts = window.ibsAlerts && this.sym ? window.ibsAlerts.forSymbol(this.sym) : []; this.redraw(); if (this.onSave) this.onSave(); }
 
     setData(c) {
       this.dates = c.d; this.dmap = new Map(c.d.map((d, i) => [d, i]));
@@ -879,7 +879,17 @@
     redraw() { this.chart.draw(); }
     persist() { if (this.view) return; if (window.TCSplits && this.data && this.data.symbol === this.sym) window.TCSplits.stamp(this.items, this.data.d, this.data.c); if (this.sym) save(this.sym, this.items); if (this.onSave) this.onSave(); }
     /** (view) take over the drawings of the chart they are made on */
-    reload(from) { this.items = this.sym ? load(this.sym) : []; this.hidden = from.hidden; this.fitScale(); this.redraw(); }
+    reload(from) { this.items = this.sym ? load(this.sym) : []; this.hidden = from.hidden; this.alerts = from.alerts; this.fitScale(); this.redraw(); }
+    /** (dual.js) the other chart was selected: this layer, with its tool, colours and undo, changes places with that chart's view */
+    swapWith(v) {
+      if (this.textBox) { this.textBox.blur(); this.closeText(); }           // a text being typed is kept
+      this.temp = this.drag = this.ruler = this.hoverIt = this.sel = null;
+      this.cv.classList.remove("drawing", "over-drawing", "over-handle");
+      for (const k of ["chart", "cv", "data", "dates", "dmap"]) [this[k], v[k]] = [v[k], this[k]];
+      this.chart.drawLayer = this; v.chart.drawLayer = v; v.sym = this.sym;
+      this.cv.classList.toggle("drawing", this.tool !== "cursor");
+      this.fitScale(); this.syncBar(); this.redraw(); v.reload(this);
+    }
     snapshot() { this.undo.push(JSON.stringify(this.items)); if (this.undo.length > 60) this.undo.shift(); this.redo = []; }
     undoLast() {
       if (!this.undo.length) return;
