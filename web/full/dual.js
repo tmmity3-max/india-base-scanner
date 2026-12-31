@@ -36,8 +36,6 @@
     }
     const link = (a, b) => { a.onHover = (d) => { b.panes = a.panes; b.follow(d); }; };
     link(main, chart); link(chart, main);
-    const place = () => { if (main.drawLayer) main.drawLayer.placeFloat(); };
-    place();
     return {
       chart, iv: other,
       alive: () => cv2.isConnected && main.cv.isConnected,
@@ -54,7 +52,6 @@
         if (spot.parentNode) spot.replaceWith(o.readout);
         cap1.remove(); stage2.remove();
         o.wrap.classList.remove("tc-dual", "tc-wk");
-        place();
       },
     };
   };

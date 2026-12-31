@@ -76,11 +76,10 @@ body.full{display:block;padding:0;background:var(--surface);overflow:hidden}
 .draw-star:hover{background:var(--surface-2)}.draw-star:focus-visible{outline:2px solid var(--blue)}
 .draw-btn svg .up{fill:color-mix(in srgb,var(--green-acc) 35%,transparent);stroke:var(--green-acc)}.draw-btn svg .dn{fill:color-mix(in srgb,var(--red-acc) 35%,transparent);stroke:var(--red-acc)}
 .draw-fly-tool svg .up{fill:color-mix(in srgb,var(--green-acc) 35%,transparent);stroke:var(--green-acc)}.draw-fly-tool svg .dn{fill:color-mix(in srgb,var(--red-acc) 35%,transparent);stroke:var(--red-acc)}
-.draw-float{position:absolute;z-index:4;display:flex;align-items:center;gap:1px;padding:2px 4px 2px 2px;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 14px color-mix(in srgb,var(--shade) 14%,transparent)}
+/* favourite drawing tools: a row of its own at the top, always the same height, so the chart never moves */
+.draw-dock{flex:none;display:flex;justify-content:safe center;height:36px;margin-bottom:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.draw-float{flex:none;display:flex;align-items:center;gap:1px;padding:1px 4px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
 .draw-float[hidden]{display:none}
-.draw-grip{width:12px;height:28px;display:flex;align-items:center;justify-content:center;cursor:grab;color:var(--text-3);touch-action:none}
-.draw-grip svg{width:8px;height:16px;fill:currentColor}
-.draw-grip:active{cursor:grabbing}
 .draw-favs{display:inline-flex;align-items:center;gap:1px}
 .draw-float .draw-edit{position:static;box-shadow:none;border-left:1px solid var(--border);border-radius:0;margin-left:3px;padding:0 0 0 4px}
 .tc-readout{margin:6px 0 2px;min-height:20px;font-size:.78rem;color:var(--text-2);display:flex;flex-wrap:wrap;gap:2px 12px}

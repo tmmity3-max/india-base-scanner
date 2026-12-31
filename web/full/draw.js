@@ -778,9 +778,8 @@
       const p = (() => { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (e) { return {}; } })();
       this.color = p.color || "#2962FF"; this.width = p.width || 2; this.magnet = !!p.magnet; this.keep = false; this.hidden = !!p.hidden;   // keep: off on every visit, so a tool draws once
       this.fill = p.fill || null; this.fillA = p.fillA != null ? p.fillA : null;   // fill for new closed shapes (null: the line colour)
-      this.fav = Array.isArray(p.fav) ? p.fav.filter((id) => KIND[id]) : DEF_FAV.slice();   // starred tools on the floating bar
+      this.fav = Array.isArray(p.fav) ? p.fav.filter((id) => KIND[id]) : DEF_FAV.slice();   // starred tools on the bar above the chart
       this.grp = p.grp && typeof p.grp === "object" ? p.grp : {};                         // last tool used in each group
-      this.fpos = p.fpos && typeof p.fpos.fx === "number" ? p.fpos : null;               // floating bar position (share of the chart)
       this.onAlertLine = null;           // set by the page: (symbol, drawing) => open the Create alert window
       this.onAlertKey = null;            // set by the page: Alt + A => open the Create alert window
       this.view = !!opts.view;           // shows the drawings of another chart (dual.js): nothing can be drawn or changed here
@@ -799,7 +798,7 @@
       document.addEventListener("keydown", (e) => this.key(e));
       if (window.ibsAlerts) window.ibsAlerts.onChange(() => this.refreshAlerts());
     }
-    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, hidden: this.hidden, fill: this.fill, fillA: this.fillA, fav: this.fav, grp: this.grp, fpos: this.fpos })); } catch (e) { /* ignore */ } if (this.onSave) this.onSave(); }
+    prefs() { try { localStorage.setItem(PKEY, JSON.stringify({ color: this.color, width: this.width, magnet: this.magnet, hidden: this.hidden, fill: this.fill, fillA: this.fillA, fav: this.fav, grp: this.grp })); } catch (e) { /* ignore */ } if (this.onSave) this.onSave(); }
     /** after a split or bonus the candles are on a new price scale: bring the drawings along (tc-splits.js) */
     fitScale() {
       const c = this.data;
@@ -1425,49 +1424,13 @@
       this.delBtn = mk("draw-btn", "Delete the selected drawing (Delete)", icon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'), () => this.deleteSel());
       this.syncBar();
     }
-    // ---------- floating bar inside the chart: starred tools + the edit box; drag the grip to move it ----------
+    // ---------- bar in its own row above the chart: starred tools + the edit box ----------
     buildFloat() {
       const fl = this.floatEl;
       fl.innerHTML = "";
       fl.setAttribute("role", "toolbar"); fl.setAttribute("aria-label", "Favourite drawing tools");
-      const grip = document.createElement("span");
-      grip.className = "draw-grip"; grip.title = "Drag to move this bar"; grip.setAttribute("aria-hidden", "true");
-      grip.innerHTML = '<svg viewBox="0 0 8 16"><circle cx="2" cy="3" r="1.2"/><circle cx="6" cy="3" r="1.2"/><circle cx="2" cy="8" r="1.2"/><circle cx="6" cy="8" r="1.2"/><circle cx="2" cy="13" r="1.2"/><circle cx="6" cy="13" r="1.2"/></svg>';
-      fl.appendChild(grip);
       this.favBox = document.createElement("span"); this.favBox.className = "draw-favs"; fl.appendChild(this.favBox);
       this.renderFavs();
-      grip.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        const st = fl.offsetParent; if (!st) return;
-        const r0 = fl.getBoundingClientRect(), sx = e.clientX - r0.left, sy = e.clientY - r0.top;
-        try { grip.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-        const mv = (ev) => {
-          const sr = st.getBoundingClientRect();
-          const x = Math.max(0, Math.min(sr.width - fl.offsetWidth, ev.clientX - sr.left - sx));
-          const y = Math.max(0, Math.min(sr.height - fl.offsetHeight, ev.clientY - sr.top - sy));
-          fl.style.left = `${x}px`; fl.style.top = `${y}px`;
-          this.fpos = { fx: x / Math.max(1, sr.width), fy: y / Math.max(1, sr.height) };
-        };
-        const end = () => { grip.removeEventListener("pointermove", mv); grip.removeEventListener("pointerup", end); grip.removeEventListener("pointercancel", end); this.prefs(); };
-        grip.addEventListener("pointermove", mv); grip.addEventListener("pointerup", end); grip.addEventListener("pointercancel", end);
-      });
-      grip.addEventListener("dblclick", () => { this.fpos = null; this.prefs(); this.placeFloat(); });
-      const ro = new ResizeObserver(() => this.placeFloat());
-      ro.observe(this.cv); fl.parentElement.querySelectorAll(".fund-ov,.tc-sig").forEach((el) => ro.observe(el));
-      this.placeFloat();
-    }
-    placeFloat() {
-      const fl = this.floatEl, st = fl && fl.offsetParent;
-      if (!st) return;
-      const W = st.clientWidth, H = st.clientHeight;
-      let top = 8 + this.cv.offsetTop;                                          // its own place: top centre, or under the boxes over the chart where they would meet
-      const mid = Math.max(0, (W - fl.offsetWidth) / 2);
-      for (const el of st.querySelectorAll(".fund-ov,.tc-sig")) {
-        if (el.offsetWidth && mid + fl.offsetWidth + 6 > el.offsetLeft && mid < el.offsetLeft + el.offsetWidth + 6 && el.offsetTop < top + fl.offsetHeight) top = Math.max(top, el.offsetTop + el.offsetHeight + 6);
-      }
-      const fx = this.fpos ? this.fpos.fx : mid / Math.max(1, W), fy = this.fpos ? this.fpos.fy : top / Math.max(1, H);
-      fl.style.left = `${Math.max(0, Math.min(W - fl.offsetWidth, fx * W))}px`;
-      fl.style.top = `${Math.max(0, Math.min(H - fl.offsetHeight, fy * H))}px`;
     }
     renderFavs() {
       if (!this.favBox) return;
@@ -1484,9 +1447,9 @@
     }
     toggleFav(id) {
       this.fav = this.fav.includes(id) ? this.fav.filter((x) => x !== id) : this.fav.concat(id);
-      this.prefs(); this.renderFavs(); this.placeFloat();
+      this.prefs(); this.renderFavs();
     }
-    // the list of a group's tools, each with a star for the floating bar
+    // the list of a group's tools, each with a star for the bar above the chart
     openFly(gid, gname, ids, anchor) {
       const was = this.fly && this.fly.dataset.gid === gid;
       this.closeFly();
@@ -1589,7 +1552,6 @@
       if (this.floatEl) {
         const empty = !this.fav.length && this.editBox.hidden;
         if (this.floatEl.hidden !== empty) this.floatEl.hidden = empty;
-        if (this.floatEl.offsetParent) this.placeFloat();
       }
       this.delBtn.disabled = !this.sel;
       this.undoBtn.disabled = !this.undo.length;
